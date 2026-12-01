@@ -1,0 +1,27 @@
+# DECISIONS.lock — REQ-TMP-003
+
+> สถานะ: **พร้อมเริ่มทำ** · ใช้แทน Scope Lock ชั่วคราวจนมีใบเซ็นลูกค้า (BRD §3.4 · FRD 07 §7.0) · ห้ามสกิลปลายน้ำตัดสินขัดกับไฟล์นี้
+> **โหมดไม่เฝ้า (doc-master-batch)** — AI ตัดสินทุกหมวดตาม ERP standard → ติด AI-DEFAULT ทั้งหมด (รวม G1) · ต้องให้ลูกค้ายืนยันในใบเซ็นก่อน UAT
+> `AI-DEFAULT` = ใช้ค่าเสนอเพราะไม่ได้ตอบ — ทุกสกิลต้องติดป้ายนี้ต่อในเอกสารที่อ้าง
+
+| ID | หมวด | มติ | ที่มา | ใช้ที่ |
+|---|---|---|---|---|
+| DEC-01 | G1 | อนุมัติแล้วไม่เปลี่ยนค่าในระบบ | AI-DEFAULT | html, thai-doc, brd, frd, tests, ntf-declaration |
+| DEC-02 | G1 | ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง) | AI-DEFAULT | brd, frd |
+| DEC-03 | G2 | สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 2 ขั้น: role-line-manager, role-mgr-sales · วงเงิน: ไม่มี | AI-DEFAULT | html, doa-declaration, frd, tests |
+| DEC-04 | G3 | คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · Total = MM/YY เดือนที่ 1 + 2 + 3 (ระบบคำนวณ แก้ไม่ได้) · เดือนที่ 2 = เดือนที่ 1 + 1 · เดือนที่ 3 = เดือนที่ 1 + 2 · จำนวนต้องการแต่ละเดือน ≥ 0 (ติดลบ = บล็อก) · Item Code ซ้ำในใบเดียวกัน = เตือน · ทุกแถวต้องมีจำนวนอย่างน้อย 1 เดือน > 0 (เตือน) · เรื่อง = Product Requirement as of "MM/YYYY - MM/YYYY" REV.nn (เติมอัตโนมัติ) | AI-DEFAULT | html, thai-doc, brd, frd, tests |
+| DEC-05 | G4 | รายการสินค้าที่ต้องการให้บรรจุ/ผลิต: ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 37 แถวตามกระดาษ | AI-DEFAULT | html, thai-doc, frd |
+| DEC-06 | G5 | ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ) | AI-DEFAULT | html, thai-doc, brd, frd |
+| DEC-07 | G6 | ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ) | AI-DEFAULT | thai-doc, html, doccfg-declaration, frd |
+| DEC-08 | G7 | ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล | AI-DEFAULT | html, frd, tests, doa-declaration |
+| DEC-09 | G8 | มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด | AI-DEFAULT | html, frd, tests |
+| DEC-10 | G9 | ออกเลขเมื่อบันทึกครั้งแรก · รหัส PKR | AI-DEFAULT | doccfg-declaration, html, frd |
+| DEC-11 | G10 | ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV | AI-DEFAULT | html, brd, frd, ntf-declaration |
+| DEC-12 | VALID | กฎตรวจจากตัวอย่างลูกค้า: ยึด FM-PRO-011 Rev.00 : 01/07/2569 (พบ: ชื่อไฟล์ FM-PRO-11 · footer ชีต RP_Sugar 'FM-PRO-011' · footer ชีต WPP_Tissue ยังเป็นรหัสเก่า 'FM-PD-16 REV.00 01/08/2025') | FORM_SPEC | html, frd, tests |
+| DEC-13 | VALID | กฎตรวจจากตัวอย่างลูกค้า: ชื่อเอกสาร = หัวกระดาษ · Product Requirement เก็บเป็น alias · ถ้อยคำในกระดาษคง 1:1 (พบ: หัวกระดาษ 'ใบแจ้งบรรจุสินค้า' แต่เนื้อเป็น MEMORANDUM 'Product Requirement' และประโยค 'Please schedule production as follows') | FORM_SPEC | html, frd, tests |
+| DEC-14 | VALID | กฎตรวจจากตัวอย่างลูกค้า: แก้เป็น MM/YYYY - MM/YYYY (คำสะกดผิดชัดเจน G5) (พบ: แม่แบบ 'MM/YYYY - MMYYY' ขาด '/' ด้านหลัง) | FORM_SPEC | html, frd, tests |
+| DEC-15 | VALID | กฎตรวจจากตัวอย่างลูกค้า: Pack Size ดึงจาก Product master เป็นข้อความ · ห้ามเป็นค่าตัวเลขติดลบ (พบ: ตัวอย่างบางแถวเป็นสูตร '=-D48' (อ้างแถวอื่นติดลบ) และ 0 แทนข้อความ) | FORM_SPEC | html, frd, tests |
+| DEC-16 | VALID | กฎตรวจจากตัวอย่างลูกค้า: Item Code ซ้ำในใบเดียวกัน = เตือน (VALID) (พบ: สินค้าชุด New-Item ซ้ำกันในหลายชีต/หลายแถว (เช่น TS-N-W-10638)) | FORM_SPEC | html, frd, tests |
+| DEC-17 | VALID | กฎตรวจจากตัวอย่างลูกค้า: จำนวนต้องการ ≥ 0 · Total = ผลรวม 3 เดือน (ระบบคำนวณ) · ต้องมีอย่างน้อย 1 เดือน > 0 ต่อแถว (เตือน) (พบ: ต้นฉบับ VLOOKUP จากไฟล์ภายนอก (SharePoint FM-PD-09 All Channel) → ไม่มีค่าในไฟล์) | FORM_SPEC | html, frd, tests |
+| DEC-18 | VALID | กฎตรวจจากตัวอย่างลูกค้า: pdpa — ห้ามใช้เป็นข้อมูลตัวอย่าง · ใช้ชื่อสมมติ (พบ: มีชื่อบุคคลจริง (เรียน/จาก) และลายเซ็นภาพในชีต WPP_Tissue) | FORM_SPEC | html, frd, tests |
+| DEC-19 | VALID | กฎตรวจจากตัวอย่างลูกค้า: แสดงผลเท่านั้น ไม่ใช่ช่องกรอก · จัดเรียงตาม Status (พบ: ตารางมีแถวคั่นสีเทาแบ่งชุดรายการ (ไม่มีหัวข้อ) และไฮไลต์สีเหลืองใน Remarks) | FORM_SPEC | html, frd, tests |
