@@ -1,0 +1,33 @@
+# ntf-declaration v1.2 — suggest จาก DECISIONS.lock · ตัดสิน review แล้ว
+feature_id: F-TMP-004
+name: ใบแจ้งการผลิตสินค้า
+code: PDR
+events:
+- id: pdr_cancelled
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+  frd_ref: 03_LOGIC F-TMP-004-FN-06, F-TMP-004-FN-08
+- id: pdr_issued_to_addressee
+  trigger: pending_approval → approved
+  recipients:
+  - addressee
+  template: 'ใบแจ้งการผลิตสินค้า **{doc_no}** ({subject}) อนุมัติแล้ว — ยอดสั่งผลิต {order_total} รายการ {item_count}'
+  channel: in-app
+  optional: false
+  why: ใบแจ้งนี้ส่งถึงผู้รับในช่อง "เรียน" — ผู้รับต้องรู้เมื่ออนุมัติครบเพื่อเริ่มวางแผนผลิต
+    (doa_result ยิงหาผู้ขอเท่านั้น ไม่ถึงผู้รับ)
+  frd_ref: 03_LOGIC F-TMP-004-FN-04, F-TMP-004-FN-08
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'event ธุรกิจเฉพาะเอกสาร: แจ้งผู้รับ (เรียน) เมื่ออนุมัติ · สถานะส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine'
+dropped:
+- id: pdr_over_limit_approved
+  why: ไม่มีวงเงิน · คำเตือน (STOCK ว่าง · ช่วงซ้ำ) แสดงบนหน้าจอก่อนส่ง ไม่ต้องแจ้งหลังอนุมัติ

@@ -1,0 +1,46 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J004 · ใบแจ้งการผลิตสินค้า (FM-PRO-12) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — ใบแจ้งความต้องการผลิตถึงผู้ผลิต (WPP) ไม่เปลี่ยนค่า ไม่ส่งต่อระบบผลิต/จัดซื้ออัตโนมัติ · อ่านอย่างเดียวจาก Product Master
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษมีผู้ลงนามพิจารณา 2 จุด (ผู้ตรวจสอบ · ผู้อนุมัติ) → dynamic 2 ขั้น ไม่มีวงเงิน
+doa: { required: true, mode: dynamic, default_steps: ["role-line-manager", "role-mgr-sales"], amount: none }
+
+# G3 สูตร 7 · ค่าคงที่ 3 (ช่วงเฉลี่ย 12/9/6/3 · ระยะ 3 เดือน · ผู้ผลิต WPP) อ่านจาก config · คำนวณอัตโนมัติ · เกินเกณฑ์ = เตือน
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules:
+    - "Avg./month P12M/P9M/P6M/P3M = ยอดขายจริงเฉลี่ยต่อเดือนย้อนหลังจากเดือนก่อนเดือนเริ่ม (ช่วงอ่านจาก config)"
+    - "Total = JUL + AUG + SEP (ผลรวม 3 เดือน) เสมอ"
+    - "ยอดสั่งซื้อจากWPP = max(เดือนที่ 1 − STOCK, 0) ตามต้นฉบับ"
+    - "ความต้องการรายเดือน ≥ 0 (บล็อกค่าติดลบ) · STOCK ว่าง = 0 (เตือน)"
+    - "Item Code ซ้ำในใบเดียวกัน = บล็อก"
+    - "ช่วงความต้องการ (เดือนเริ่ม) ซ้ำกับใบอื่นที่ยังไม่ยกเลิก = เตือน · ใบใหม่ได้ REV. ถัดไป"
+
+# G4 รายการซ้ำ — ไม่จำกัด · PDF อย่างน้อย 13 แถวเท่ากระดาษ
+repeat: { max_rows: null }
+
+# G5 1:1 ไม่เพิ่มช่อง
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role ของหน่วยงานเจ้าของเอกสารเห็นทั้งหมด · ผู้รับ (เรียน) เห็นเมื่ออนุมัติแล้ว (คู่ NTF pdr_issued_to_addressee)
+visibility: { owner: true, approver: after_submit, admin_role: all, addressee: after_approved }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส PDR (Production Demand Request — ไม่มี [CODE] ในชื่อไฟล์)
+numbering: { issue_on: first_save, code: PDR }
+
+# G10 แนบ ✓ · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}
