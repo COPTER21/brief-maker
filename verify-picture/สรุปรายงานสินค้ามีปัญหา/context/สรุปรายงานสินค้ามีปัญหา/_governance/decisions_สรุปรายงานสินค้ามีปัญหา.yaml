@@ -1,0 +1,40 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J002 · สรุปรายงานสินค้ามีปัญหา (FM-PRO-010) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — ทะเบียนบันทึก/สรุปข้อร้องเรียน ไม่เปลี่ยนค่า ไม่ส่งต่อ · Doc. No. อ้างอิงเอกสารเคลม = ผู้ใช้กรอกเอง
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษมีผู้ลงนามพิจารณา 2 จุด (ผู้ตรวจสอบ · ผู้อนุมัติ) → dynamic 2 ขั้น ไม่มีวงเงิน
+doa: { required: true, mode: dynamic, default_steps: ["role-line-manager", "role-mgr-sales"], amount: none }
+
+# G3 ไม่มีสูตร/ค่าคงที่บนกระดาษ · กฎตรวจวันที่ = เตือน
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules: ["ลำดับรันอัตโนมัติ 1..N ตามแถว", "วันที่รับตอบกลับ ต้องไม่ก่อน วันที่ส่งเอกสารการเคลม (เตือน)", "1 ใบ = 1 เดือน ต่อหน่วยงาน · เดือนซ้ำ = เตือน"]
+
+# G4 รายการซ้ำ — ไม่จำกัด · PDF อย่างน้อย 7 แถวเท่ากระดาษ
+repeat: { max_rows: null }
+
+# G5 1:1 ไม่เพิ่มช่อง · แก้คำสะกดผิดชัดเจน (ร้องเรียบ→ร้องเรียน ในชื่อ alias)
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role ของหน่วยงานเจ้าของเอกสารเห็นทั้งหมด
+visibility: { owner: true, approver: after_submit, admin_role: all }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส PCR (Product Complaint Register — ไม่มี [CODE] ในชื่อไฟล์)
+numbering: { issue_on: first_save, code: PCR }
+
+# G10 แนบ ✓ · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}

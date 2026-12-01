@@ -1,0 +1,397 @@
+{
+ "req": "REQ-TMP-009",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 1 ขั้น: role-line-manager · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-line-manager"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "ค่าคงที่อ่านจาก config: \"P12M / P9M / P6M / P3M\" → SalesProductionReportConfig.avg_windows, \"30% · 21% · 11% · 6%\" → SalesProductionReportConfig.dif_thresholds, \"3 เดือน (JAN–MAR) ในตัวพิมพ์\" → SalesProductionReportConfig.print_months, \"BKK\" → SalesProductionReportConfig.areas · คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · %Dif = Actual ÷ Requirement · ว่างเมื่อ Requirement ว่างหรือ 0 · สีพื้นตาม |%Dif − 100%|: >30% แดง · ≥21% ส้มเข้ม · ≥11% ส้ม · ≥6% ส้มอ่อน (เกณฑ์อ่านจาก config) เฉพาะเมื่อมี Actual · Avg./month P12M/P9M/P6M/P3M = ค่าเฉลี่ยยอดจริงรายเดือนย้อนหลัง N เดือน นับถึงเดือนล่าสุดที่เลือก (cutoff) บนชุด Actual ปีก่อนต่อด้วยปีนี้ · ช่องว่างนับเป็น 0 ตามสูตรต้นฉบับ · TOTAL ปีก่อน = ผลรวม Actual 12 เดือน · TOTAL ปีนี้ = ผลรวม Requirement และ Actual 12 เดือน + %Dif รวม · Requirement · ยอดผลิต · Actual ต้องเป็นตัวเลข ≥ 0 (บล็อกค่าติดลบและข้อความ) · Item Code ซ้ำในรายงานเดียวกัน = บล็อก · Period จาก ≤ ถึง (บล็อก) · รายงานซ้ำ พื้นที่+ปีแผน+เดือนที่แสดง ที่ยังไม่ยกเลิก = เตือน",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "warn",
+    "rules": [
+     "%Dif = Actual ÷ Requirement · ว่างเมื่อ Requirement ว่างหรือ 0 · สีพื้นตาม |%Dif − 100%|: >30% แดง · ≥21% ส้มเข้ม · ≥11% ส้ม · ≥6% ส้มอ่อน (เกณฑ์อ่านจาก config) เฉพาะเมื่อมี Actual",
+     "Avg./month P12M/P9M/P6M/P3M = ค่าเฉลี่ยยอดจริงรายเดือนย้อนหลัง N เดือน นับถึงเดือนล่าสุดที่เลือก (cutoff) บนชุด Actual ปีก่อนต่อด้วยปีนี้ · ช่องว่างนับเป็น 0 ตามสูตรต้นฉบับ",
+     "TOTAL ปีก่อน = ผลรวม Actual 12 เดือน · TOTAL ปีนี้ = ผลรวม Requirement และ Actual 12 เดือน + %Dif รวม",
+     "Requirement · ยอดผลิต · Actual ต้องเป็นตัวเลข ≥ 0 (บล็อกค่าติดลบและข้อความ)",
+     "Item Code ซ้ำในรายงานเดียวกัน = บล็อก",
+     "Period จาก ≤ ถึง (บล็อก) · รายงานซ้ำ พื้นที่+ปีแผน+เดือนที่แสดง ที่ยังไม่ยกเลิก = เตือน"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการสินค้า (1 แถว = 1 Item Code): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 103 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 103
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส SPM",
+   "value": {
+    "issue_on": "first_save",
+    "code": "SPM"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: Period = ช่วงเดือนอ้างอิงของแผนความต้องการ ผู้ใช้เลือก จาก ≤ ถึง (บล็อก) · ไม่บังคับให้ตรงกับเดือนที่แสดงในตาราง · เดือนที่แสดงเลือกแยกต่างหาก (ค่าเริ่ม 3 เดือน) (พบ: Period : JUN 2026 - AUG 2026 แต่ตารางที่พิมพ์แสดงเดือน JAN–MAR 2026 · วันที่ Update 13/05/2026 — คนละช่วงกัน ไม่มีคำอธิบายบนกระดาษ)",
+   "value": {
+    "where": "Period",
+    "detail": "Period : JUN 2026 - AUG 2026 แต่ตารางที่พิมพ์แสดงเดือน JAN–MAR 2026 · วันที่ Update 13/05/2026 — คนละช่วงกัน ไม่มีคำอธิบายบนกระดาษ",
+    "rule": "Period = ช่วงเดือนอ้างอิงของแผนความต้องการ ผู้ใช้เลือก จาก ≤ ถึง (บล็อก) · ไม่บังคับให้ตรงกับเดือนที่แสดงในตาราง · เดือนที่แสดงเลือกแยกต่างหาก (ค่าเริ่ม 3 เดือน)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ไม่นำเลขช่วยคำนวณไปแสดงในรายงาน · เดือนล่าสุดของข้อมูลจริงเป็นช่อง cutoff_month ที่ผู้ใช้เลือก (ค่าเริ่ม = เดือนล่าสุดที่มี Actual) (พบ: เลข 22 · 25 · 28 เหนือหัวเดือน JAN/FEB/MAR ปรากฏในตัวพิมพ์โดยไม่มีป้าย (ตัวช่วยอ้างอิงคอลัมน์ในสูตร) และ S5 \"Jan=13\" S6 14)",
+   "value": {
+    "where": "ตัวเลขช่วยเหนือหัวเดือน",
+    "detail": "เลข 22 · 25 · 28 เหนือหัวเดือน JAN/FEB/MAR ปรากฏในตัวพิมพ์โดยไม่มีป้าย (ตัวช่วยอ้างอิงคอลัมน์ในสูตร) และ S5 \"Jan=13\" S6 14",
+    "rule": "ไม่นำเลขช่วยคำนวณไปแสดงในรายงาน · เดือนล่าสุดของข้อมูลจริงเป็นช่อง cutoff_month ที่ผู้ใช้เลือก (ค่าเริ่ม = เดือนล่าสุดที่มี Actual)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ผู้ใช้กรอก ยอดผลิต ได้ทุกเดือน (ไม่บังคับ ≥ 0) · แบบพิมพ์คงตามกระดาษ: แสดงคอลัมน์ ยอดผลิต เฉพาะเดือนแรกของช่วงที่แสดง (พบ: คอลัมน์ ยอดผลิต มีเฉพาะเดือน JAN และว่างทุกแถว ขณะที่ FEB/MAR/เดือนอื่นไม่มี)",
+   "value": {
+    "where": "ยอดผลิต",
+    "detail": "คอลัมน์ ยอดผลิต มีเฉพาะเดือน JAN และว่างทุกแถว ขณะที่ FEB/MAR/เดือนอื่นไม่มี",
+    "rule": "ผู้ใช้กรอก ยอดผลิต ได้ทุกเดือน (ไม่บังคับ ≥ 0) · แบบพิมพ์คงตามกระดาษ: แสดงคอลัมน์ ยอดผลิต เฉพาะเดือนแรกของช่วงที่แสดง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ในระบบเก็บแผนความต้องการเป็นข้อมูลของรายงาน (นำเข้า CSV/กรอกเอง) · ไม่พบแผน = ว่าง ไม่ใช่ 0 (พบ: Requirement ดึงด้วย VLOOKUP จากไฟล์ภายนอก BKK(R) (ลิงก์ขาด/แคชเก่า) · ค่าว่างเมื่อไม่พบรหัส)",
+   "value": {
+    "where": "ลิงก์ภายนอก",
+    "detail": "Requirement ดึงด้วย VLOOKUP จากไฟล์ภายนอก BKK(R) (ลิงก์ขาด/แคชเก่า) · ค่าว่างเมื่อไม่พบรหัส",
+    "rule": "ในระบบเก็บแผนความต้องการเป็นข้อมูลของรายงาน (นำเข้า CSV/กรอกเอง) · ไม่พบแผน = ว่าง ไม่ใช่ 0"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ช่องตัวเลขรับเฉพาะตัวเลข ≥ 0 · ว่าง ≠ 0: ว่าง = ยังไม่มียอด (Avg. นับเป็น 0 ตามสูตรต้นฉบับ แต่ %Dif ไม่แสดง) (พบ: ตัวเลข Actual 2025 และ Actual 2026 บางช่องเป็นข้อความ \"0\" บางช่องเป็นตัวเลข บางช่องว่าง)",
+   "value": {
+    "where": "ชนิดข้อมูลปนกัน",
+    "detail": "ตัวเลข Actual 2025 และ Actual 2026 บางช่องเป็นข้อความ \"0\" บางช่องเป็นตัวเลข บางช่องว่าง",
+    "rule": "ช่องตัวเลขรับเฉพาะตัวเลข ≥ 0 · ว่าง ≠ 0: ว่าง = ยังไม่มียอด (Avg. นับเป็น 0 ตามสูตรต้นฉบับ แต่ %Dif ไม่แสดง)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-17",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: Requirement ว่าง/0 → ไม่แสดง %Dif · สีตามค่า |%Dif − 100%| เฉพาะเมื่อมี Actual (พบ: เกินกว่า 100 เท่า เช่น 2355% (Requirement เล็กมาก) และแถวที่ Requirement = 0 แต่มี Actual → หารศูนย์ ถูกซ่อนด้วย IFERROR)",
+   "value": {
+    "where": "%Dif",
+    "detail": "เกินกว่า 100 เท่า เช่น 2355% (Requirement เล็กมาก) และแถวที่ Requirement = 0 แต่มี Actual → หารศูนย์ ถูกซ่อนด้วย IFERROR",
+    "rule": "Requirement ว่าง/0 → ไม่แสดง %Dif · สีตามค่า |%Dif − 100%| เฉพาะเมื่อมี Actual"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-18",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: Description แก้ตามกติกา G5 (สะกดผิดชัดเจน) · ค่าข้อมูล Fish Sause เป็นของ Product Master ไม่แก้ในรายงาน (พบ: สะกด \"Descprition\" และ \"Fish Sause\" ตกหล่น)",
+   "value": {
+    "where": "หัวคอลัมน์",
+    "detail": "สะกด \"Descprition\" และ \"Fish Sause\" ตกหล่น",
+    "rule": "Description แก้ตามกติกา G5 (สะกดผิดชัดเจน) · ค่าข้อมูล Fish Sause เป็นของ Product Master ไม่แก้ในรายงาน"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-19",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: DOA ค่าเริ่ม 1 ขั้น = ผู้ตรวจสอบ · ช่องลายเซ็น 1 ช่องต่อขั้น (พบ: กระดาษมีผู้จัดทำ + ผู้ตรวจสอบ (ไม่มีผู้อนุมัติ) มีช่อง ตำแหน่ง/วันที่ ทั้งคู่)",
+   "value": {
+    "where": "ผู้ลงนาม",
+    "detail": "กระดาษมีผู้จัดทำ + ผู้ตรวจสอบ (ไม่มีผู้อนุมัติ) มีช่อง ตำแหน่ง/วันที่ ทั้งคู่",
+    "rule": "DOA ค่าเริ่ม 1 ขั้น = ผู้ตรวจสอบ · ช่องลายเซ็น 1 ช่องต่อขั้น"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-line-manager"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "warn",
+   "rules": [
+    "%Dif = Actual ÷ Requirement · ว่างเมื่อ Requirement ว่างหรือ 0 · สีพื้นตาม |%Dif − 100%|: >30% แดง · ≥21% ส้มเข้ม · ≥11% ส้ม · ≥6% ส้มอ่อน (เกณฑ์อ่านจาก config) เฉพาะเมื่อมี Actual",
+    "Avg./month P12M/P9M/P6M/P3M = ค่าเฉลี่ยยอดจริงรายเดือนย้อนหลัง N เดือน นับถึงเดือนล่าสุดที่เลือก (cutoff) บนชุด Actual ปีก่อนต่อด้วยปีนี้ · ช่องว่างนับเป็น 0 ตามสูตรต้นฉบับ",
+    "TOTAL ปีก่อน = ผลรวม Actual 12 เดือน · TOTAL ปีนี้ = ผลรวม Requirement และ Actual 12 เดือน + %Dif รวม",
+    "Requirement · ยอดผลิต · Actual ต้องเป็นตัวเลข ≥ 0 (บล็อกค่าติดลบและข้อความ)",
+    "Item Code ซ้ำในรายงานเดียวกัน = บล็อก",
+    "Period จาก ≤ ถึง (บล็อก) · รายงานซ้ำ พื้นที่+ปีแผน+เดือนที่แสดง ที่ยังไม่ยกเลิก = เตือน"
+   ]
+  },
+  "repeat": {
+   "max_rows": null
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all"
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "SPM"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}

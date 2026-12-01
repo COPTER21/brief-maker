@@ -1,0 +1,24 @@
+feature_id: F-TMP-002
+name: สรุปรายงานสินค้ามีปัญหา
+code: PCR
+events:
+- id: pcr_cancelled
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+  frd_ref: 03_LOGIC F-TMP-002-FN-06, F-TMP-002-FN-08
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'event ธุรกิจเฉพาะเอกสาร: ไม่มีเพิ่ม (ทะเบียนสรุปรายเดือน ไม่มอบหมาย ไม่มีเงิน)
+  · สถานะส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine'
+dropped:
+- id: pcr_over_limit_approved
+  why: เอกสารไม่มีวงเงิน/ค่าเกณฑ์ตัวเลข · กฎวันที่ (DEC-04/16) เป็นคำเตือนบนหน้าจอ
+    ไม่ต้องแจ้งหลังอนุมัติ

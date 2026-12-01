@@ -1,0 +1,41 @@
+# ntf-declaration v1.2 — suggest จาก DECISIONS.lock · แก้/เติมก่อน brief
+feature_id: F-TMP-011
+name: ใบแจ้งพบสินค้ามีปัญหา
+code: PPN
+events:
+- id: ppn_cancelled
+  frd_ref: 03_LOGIC F-TMP-011-FN-06, F-TMP-011-FN-09
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+- id: ppn_awaiting_production
+  frd_ref: 03_LOGIC F-TMP-011-FN-04, F-TMP-011-FN-09
+  trigger: pending_approval → approved (รอฝ่ายผลิตวิเคราะห์)
+  recipients:
+  - department:production
+  template: '**{doc_no}** อนุมัติแล้ว — รอฝ่ายผลิตระบุสาเหตุและวิธีแก้ไข (ข้อ 5) ภายใน {sla_days} วันทำการ'
+  channel: in-app
+  optional: false
+  why: ข้อ 5 กรอกโดยฝ่ายผลิต หลังใบอนุมัติ — ต้องแจ้งให้ฝ่ายผลิตรู้ว่ามีงานเข้า (DOA engine แจ้งผู้ขอเท่านั้น)
+- id: ppn_analysis_completed
+  frd_ref: 03_LOGIC F-TMP-011-FN-07, F-TMP-011-FN-09
+  trigger: awaiting_production → analyzed
+  recipients:
+  - document_owner
+  template: '**{doc_no}** ฝ่ายผลิตวิเคราะห์ปัญหาแล้ว — กำหนดแก้ไข/ป้องกันแล้วเสร็จ {due_date}'
+  channel: in-app
+  optional: true
+  why: ผู้รับแจ้งต้องรู้ผลวิเคราะห์เพื่อแจ้งลูกค้า/บุคคลภายนอกที่แจ้งกลับ
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'event ธุรกิจ: ส่งต่อฝ่ายผลิต (ข้อ 5) และแจ้งผลกลับเจ้าของใบ · สถานะส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine'
+dropped:
+- id: ppn_over_limit_approved
+  why: เอกสารไม่มีวงเงิน · กำหนดแล้วเสร็จเกิน 3 วันทำการเป็นคำเตือนบนหน้าจอ (DEC G3) ไม่ต้องแจ้งหลังอนุมัติ'

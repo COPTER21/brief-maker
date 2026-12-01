@@ -1,0 +1,377 @@
+{
+ "req": "REQ-TMP-011",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 1 ขั้น: role-mgr-sales · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-mgr-sales"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "ค่าคงที่อ่านจาก config: \"ดำเนินการแล้วเสร็จภายในระยะเวลา 3 วันทำการ\" → ProblemNoticePolicy.sla_working_days · คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · วันที่พบปัญหา/รับแจ้ง ต้องไม่หลังวันที่เอกสาร (เตือน) · วัน/เดือน/ปี หมดอายุ ต้องไม่ก่อนวัน/เดือน/ปี ผลิต (เตือน) · กำหนดการแก้ไข/ป้องกันแล้วเสร็จ เกิน 3 วันทำการนับจากวันที่อนุมัติ = เตือน ไม่บล็อก · ติ๊ก ไม่มีเอกสารประกอบ = ล้างตัวเลือกอื่น",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "warn",
+    "rules": [
+     "วันที่พบปัญหา/รับแจ้ง ต้องไม่หลังวันที่เอกสาร (เตือน)",
+     "วัน/เดือน/ปี หมดอายุ ต้องไม่ก่อนวัน/เดือน/ปี ผลิต (เตือน)",
+     "กำหนดการแก้ไข/ป้องกันแล้วเสร็จ เกิน 3 วันทำการนับจากวันที่อนุมัติ = เตือน ไม่บล็อก",
+     "ติ๊ก ไม่มีเอกสารประกอบ = ล้างตัวเลือกอื่น"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการซ้ำ: ไม่จำกัดจำนวนแถว · PDF อย่างน้อย None แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": null
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส PPN",
+   "value": {
+    "issue_on": "first_save",
+    "code": "PPN"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ตำแหน่งผู้อนุมัติอยู่ใต้ช่องอนุมัติเสมอ · ตัดหน้าไม่ให้ลงชื่อแยกหน้า (R10) · ไม่มีหน้าว่าง (พบ: ข้อความ 'Assistant Marketing Product & Trade Manager' (ตำแหน่งใต้ช่องอนุมัติ) ล้นไปบนหัวหน้า 2 และหน้า 3 ว่างเปล่า)",
+   "value": {
+    "where": "ต้นฉบับ Word",
+    "detail": "ข้อความ 'Assistant Marketing Product & Trade Manager' (ตำแหน่งใต้ช่องอนุมัติ) ล้นไปบนหัวหน้า 2 และหน้า 3 ว่างเปล่า",
+    "rule": "ตำแหน่งผู้อนุมัติอยู่ใต้ช่องอนุมัติเสมอ · ตัดหน้าไม่ให้ลงชื่อแยกหน้า (R10) · ไม่มีหน้าว่าง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: เลือก 'ไม่มีเอกสารประกอบ' = ล้างตัวเลือกอื่น และกลับกัน · ต้องเลือกอย่างน้อย 1 (พบ: เอกสารประกอบ 3 ตัวเลือก ☐ ตัวอย่างสินค้าที่พบปัญหา · ☐ ภาพถ่าย · ☐ ไม่มีเอกสารประกอบ — 'ไม่มี' ขัดกับสองตัวแรก)",
+   "value": {
+    "where": "ข้อ 4",
+    "detail": "เอกสารประกอบ 3 ตัวเลือก ☐ ตัวอย่างสินค้าที่พบปัญหา · ☐ ภาพถ่าย · ☐ ไม่มีเอกสารประกอบ — 'ไม่มี' ขัดกับสองตัวแรก",
+    "rule": "เลือก 'ไม่มีเอกสารประกอบ' = ล้างตัวเลือกอื่น และกลับกัน · ต้องเลือกอย่างน้อย 1"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: วันที่พบปัญหา ต้องไม่หลังวันที่เอกสาร (เตือน) (พบ: มี 'วันที่' มุมบน (วันที่ออกเอกสาร) แยกจาก 'วันที่พบปัญหา/รับแจ้ง')",
+   "value": {
+    "where": "วันที่",
+    "detail": "มี 'วันที่' มุมบน (วันที่ออกเอกสาร) แยกจาก 'วันที่พบปัญหา/รับแจ้ง'",
+    "rule": "วันที่พบปัญหา ต้องไม่หลังวันที่เอกสาร (เตือน)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: วันหมดอายุ ต้องไม่ก่อนวันผลิต (เตือน) (พบ: ไม่มีตัวอย่าง)",
+   "value": {
+    "where": "วันผลิต/หมดอายุ",
+    "detail": "ไม่มีตัวอย่าง",
+    "rule": "วันหมดอายุ ต้องไม่ก่อนวันผลิต (เตือน)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: นับจากวันที่อนุมัติ · กำหนดแล้วเสร็จเกิน 3 วันทำการ = เตือน ไม่บล็อก (G3) (พบ: หมายเหตุ 'ภายใน 3 วันทำการ' เป็นค่าคงที่พิมพ์บนกระดาษ ไม่บอกว่านับจากวันไหน)",
+   "value": {
+    "where": "ข้อ 5.3",
+    "detail": "หมายเหตุ 'ภายใน 3 วันทำการ' เป็นค่าคงที่พิมพ์บนกระดาษ ไม่บอกว่านับจากวันไหน",
+    "rule": "นับจากวันที่อนุมัติ · กำหนดแล้วเสร็จเกิน 3 วันทำการ = เตือน ไม่บล็อก (G3)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-17",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ข้อ 5 กรอกหลังใบอนุมัติแล้ว โดยผู้ใช้ฝ่ายผลิต · ชื่อ/ตำแหน่ง/วันที่ ระบบใส่จากผู้กรอก · ไม่เพิ่มขั้นอนุมัติ (G2/G5) (พบ: ผู้กรอกข้อ 5 เป็นฝ่ายผลิต (คนละฝ่ายกับผู้รับแจ้ง) ไม่มีช่องลงนามของฝ่ายผลิต มีเพียง 'ผู้วิเคราะห์ปัญหา')",
+   "value": {
+    "where": "ข้อ 5 ฝ่ายผลิต",
+    "detail": "ผู้กรอกข้อ 5 เป็นฝ่ายผลิต (คนละฝ่ายกับผู้รับแจ้ง) ไม่มีช่องลงนามของฝ่ายผลิต มีเพียง 'ผู้วิเคราะห์ปัญหา'",
+    "rule": "ข้อ 5 กรอกหลังใบอนุมัติแล้ว โดยผู้ใช้ฝ่ายผลิต · ชื่อ/ตำแหน่ง/วันที่ ระบบใส่จากผู้กรอก · ไม่เพิ่มขั้นอนุมัติ (G2/G5)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-18",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ใช้ content.html ยึดถ้อยคำ · ภาพยึดตำแหน่ง/เส้น (พบ: ฟอนต์ไทยบนเครื่อง render เป็นกล่อง (page-N.png) · ถ้อยคำยึด content.html)",
+   "value": {
+    "where": "ภาพ render",
+    "detail": "ฟอนต์ไทยบนเครื่อง render เป็นกล่อง (page-N.png) · ถ้อยคำยึด content.html",
+    "rule": "ใช้ content.html ยึดถ้อยคำ · ภาพยึดตำแหน่ง/เส้น"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-mgr-sales"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "warn",
+   "rules": [
+    "วันที่พบปัญหา/รับแจ้ง ต้องไม่หลังวันที่เอกสาร (เตือน)",
+    "วัน/เดือน/ปี หมดอายุ ต้องไม่ก่อนวัน/เดือน/ปี ผลิต (เตือน)",
+    "กำหนดการแก้ไข/ป้องกันแล้วเสร็จ เกิน 3 วันทำการนับจากวันที่อนุมัติ = เตือน ไม่บล็อก",
+    "ติ๊ก ไม่มีเอกสารประกอบ = ล้างตัวเลือกอื่น"
+   ]
+  },
+  "repeat": {
+   "max_rows": null
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all"
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "PPN"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}

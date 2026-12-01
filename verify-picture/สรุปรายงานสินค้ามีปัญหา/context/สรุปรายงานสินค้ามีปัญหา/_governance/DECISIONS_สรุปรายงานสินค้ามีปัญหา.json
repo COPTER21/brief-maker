@@ -1,0 +1,345 @@
+{
+ "req": "REQ-TMP-002",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 2 ขั้น: role-line-manager, role-mgr-sales · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-line-manager",
+     "role-mgr-sales"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · ลำดับรันอัตโนมัติ 1..N ตามแถว · วันที่รับตอบกลับ ต้องไม่ก่อน วันที่ส่งเอกสารการเคลม (เตือน) · 1 ใบ = 1 เดือน ต่อหน่วยงาน · เดือนซ้ำ = เตือน",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "warn",
+    "rules": [
+     "ลำดับรันอัตโนมัติ 1..N ตามแถว",
+     "วันที่รับตอบกลับ ต้องไม่ก่อน วันที่ส่งเอกสารการเคลม (เตือน)",
+     "1 ใบ = 1 เดือน ต่อหน่วยงาน · เดือนซ้ำ = เตือน"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการข้อร้องเรียน (สินค้ามีปัญหา): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 7 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 7
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส PCR",
+   "value": {
+    "issue_on": "first_save",
+    "code": "PCR"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ยึดท้ายกระดาษ FM-PRO-010 เป็น form_code (พบ: ชื่อไฟล์ใช้ FM-PRO-10 แต่ท้ายกระดาษพิมพ์ FM-PRO-010)",
+   "value": {
+    "where": "รหัสฟอร์ม",
+    "detail": "ชื่อไฟล์ใช้ FM-PRO-10 แต่ท้ายกระดาษพิมพ์ FM-PRO-010",
+    "rule": "ยึดท้ายกระดาษ FM-PRO-010 เป็น form_code"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ชื่อเอกสาร = หัวกระดาษ · ชื่อไฟล์เก็บเป็น alias แก้คำสะกด (พบ: ชื่อไฟล์ 'จัดทำทะเบียนคุมข้อร้องเรียนและสรุปข้อร้องเรียบประจำเดือน' (สะกดผิด 'ร้องเรียบ') ต่างจากหัวกระดาษ 'สรุปรายงานสินค้ามีปัญหา')",
+   "value": {
+    "where": "ชื่อเอกสาร",
+    "detail": "ชื่อไฟล์ 'จัดทำทะเบียนคุมข้อร้องเรียนและสรุปข้อร้องเรียบประจำเดือน' (สะกดผิด 'ร้องเรียบ') ต่างจากหัวกระดาษ 'สรุปรายงานสินค้ามีปัญหา'",
+    "rule": "ชื่อเอกสาร = หัวกระดาษ · ชื่อไฟล์เก็บเป็น alias แก้คำสะกด"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คง 1:1 ตาม G5 · ไม่ใช่ช่องกรอก (พบ: 'ขอแสดงความนับถือ' เป็นคำลงท้ายจดหมาย แต่อยู่บนทะเบียน/รายงาน)",
+   "value": {
+    "where": "ข้อความปิดท้าย",
+    "detail": "'ขอแสดงความนับถือ' เป็นคำลงท้ายจดหมาย แต่อยู่บนทะเบียน/รายงาน",
+    "rule": "คง 1:1 ตาม G5 · ไม่ใช่ช่องกรอก"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: 1 ใบ = 1 เดือน · เดือนซ้ำต่อหน่วยงานให้เตือน (พบ: 1 ชีตต่อเดือน (Jan2026) · เซลล์เดือนเป็นวันที่ 1 ของเดือน format mmm-yy · ไม่มีข้อมูลตัวอย่างในแถว)",
+   "value": {
+    "where": "ไฟล์ Excel",
+    "detail": "1 ชีตต่อเดือน (Jan2026) · เซลล์เดือนเป็นวันที่ 1 ของเดือน format mmm-yy · ไม่มีข้อมูลตัวอย่างในแถว",
+    "rule": "1 ใบ = 1 เดือน · เดือนซ้ำต่อหน่วยงานให้เตือน"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: reply_received_date >= claim_sent_date (เตือน) (พบ: ไม่มีตัวอย่าง แต่ วันที่รับตอบกลับ ต้องไม่ก่อนวันที่ส่งเอกสารการเคลม)",
+   "value": {
+    "where": "ลำดับวันที่",
+    "detail": "ไม่มีตัวอย่าง แต่ วันที่รับตอบกลับ ต้องไม่ก่อนวันที่ส่งเอกสารการเคลม",
+    "rule": "reply_received_date >= claim_sent_date (เตือน)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-line-manager",
+    "role-mgr-sales"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "warn",
+   "rules": [
+    "ลำดับรันอัตโนมัติ 1..N ตามแถว",
+    "วันที่รับตอบกลับ ต้องไม่ก่อน วันที่ส่งเอกสารการเคลม (เตือน)",
+    "1 ใบ = 1 เดือน ต่อหน่วยงาน · เดือนซ้ำ = เตือน"
+   ]
+  },
+  "repeat": {
+   "max_rows": null
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all"
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "PCR"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}

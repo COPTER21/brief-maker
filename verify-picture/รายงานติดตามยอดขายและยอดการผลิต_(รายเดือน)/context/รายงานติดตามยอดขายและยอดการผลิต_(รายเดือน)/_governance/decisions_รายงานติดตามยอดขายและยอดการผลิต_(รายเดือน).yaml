@@ -1,0 +1,46 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J009 · รายงานติดตามยอดขายและยอดการผลิต (รายเดือน) (FM-PRO-07) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — รายงานติดตาม อ่านอย่างเดียวจาก Product Master · ไม่เปลี่ยนค่า ไม่ส่งต่อระบบอื่น
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษมีผู้ลงนามพิจารณา 1 จุด (ผู้ตรวจสอบ) → dynamic 1 ขั้น ไม่มีวงเงิน
+doa: { required: true, mode: dynamic, default_steps: ["role-line-manager"], amount: none }
+
+# G3 สูตร 7 · ค่าคงที่ 4 อ่านจาก config · คำนวณอัตโนมัติ · ส่วนต่างเกินเกณฑ์ = ระบายสี/เตือน ไม่บล็อก
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules:
+    - "%Dif = Actual ÷ Requirement · ว่างเมื่อ Requirement ว่างหรือ 0 · สีพื้นตาม |%Dif − 100%|: >30% แดง · ≥21% ส้มเข้ม · ≥11% ส้ม · ≥6% ส้มอ่อน (เกณฑ์อ่านจาก config) เฉพาะเมื่อมี Actual"
+    - "Avg./month P12M/P9M/P6M/P3M = ค่าเฉลี่ยยอดจริงรายเดือนย้อนหลัง N เดือน นับถึงเดือนล่าสุดที่เลือก (cutoff) บนชุด Actual ปีก่อนต่อด้วยปีนี้ · ช่องว่างนับเป็น 0 ตามสูตรต้นฉบับ"
+    - "TOTAL ปีก่อน = ผลรวม Actual 12 เดือน · TOTAL ปีนี้ = ผลรวม Requirement และ Actual 12 เดือน + %Dif รวม"
+    - "Requirement · ยอดผลิต · Actual ต้องเป็นตัวเลข ≥ 0 (บล็อกค่าติดลบและข้อความ)"
+    - "Item Code ซ้ำในรายงานเดียวกัน = บล็อก"
+    - "Period จาก ≤ ถึง (บล็อก) · รายงานซ้ำ พื้นที่+ปีแผน+เดือนที่แสดง ที่ยังไม่ยกเลิก = เตือน"
+
+# G4 รายการซ้ำ — ไม่จำกัด · PDF แบ่งหน้าตามจำนวนแถวจริง
+repeat: { max_rows: null }
+
+# G5 1:1 ไม่เพิ่มช่อง · แก้แค่คำสะกดผิดชัดเจน (Descprition → Description)
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role ของหน่วยงานเจ้าของเอกสารเห็นทั้งหมด
+visibility: { owner: true, approver: after_submit, admin_role: all }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส SPM (Sales & Production Monitoring)
+numbering: { issue_on: first_save, code: SPM }
+
+# G10 แนบ ✓ · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}
