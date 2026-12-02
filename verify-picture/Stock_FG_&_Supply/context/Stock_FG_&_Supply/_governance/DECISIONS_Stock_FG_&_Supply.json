@@ -1,0 +1,412 @@
+{
+ "req": "REQ-TMP-010",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 1 ขั้น: role-line-manager · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-line-manager"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "ค่าคงที่อ่านจาก config: \"< 2.5 (เดือน)\" → StockSupplyConfig.cover_threshold_months, \"3 (เดือน)\" → StockSupplyConfig.req_window_months, \"ตัวคูณสูตรสินค้า (BOM): ×20 · ×1 · ×14.4 · ×10.08 · ×1260 · ×24 · ÷10 ฯลฯ\" → ProductBOM.ratio, \"50 · 40 (กก./กระสอบ)\" → Product.sack_weight_kg, \"ช่วงเดือน JUN'26–AUG'26 · 1-6 · 8-13\" → StockSupplyConfig.req_months / plan_windows · คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · Total Req. = Req JUN + JUL + AUG · Stock Total = WH 01 + WPP / RP · Cover (เดือน) = Stock Total ÷ (Total Req ÷ 3) · ว่างเมื่อไม่มีความต้องการ (แสดง 0) · Repeat Order = Cover < 2.5 เดือน → สั่งผลิต (แถวสินค้าหลัก) หรือ สั่งซื้อ (แถวถุง/หีบ/วัสดุ) ไม่งั้น - · เกณฑ์ 2.5 อ่านจาก config · เป็นข้อความเตือน ไม่บล็อก · ความต้องการแถวถุง/หีบ/ฟิล์ม/กล่อง/วัสดุ = ความต้องการแถวสินค้าหลัก × อัตรา BOM (อ่านจาก config ProductBOM.ratio ต่อแถว) · ตารางวัตถุดิบน้ำตาล: Req (กระสอบ) = ผลรวมความต้องการของ Item Code เดียวกันในตารางบน ÷ กก./กระสอบ · น้ำตาลรวม = Stock Total + จำนวนรอเรียกเข้า · คงเหลือ = รวม − แผนผลิต 1-6 · ยอดยกมา = คงเหลือ · คงเหลือหลัง 8-13 = ยอดยกมา − แผนผลิต 8-13 · สั่งซื้อ = MAX(แผน 8-13 − ยอดยกมา, 0) · คงเหลือติดลบได้ = แสดงเตือน · Stock · แผนผลิต · QTY · จำนวนรอเรียกเข้า ต้องเป็นตัวเลข ≥ 0 (บล็อกข้อความและค่าติดลบ) · ว่าง ≠ 0 · Item Code + Pack Size ซ้ำในตารางสินค้าเดียวกัน = บล็อก (Item Code เดียวกันมีได้หลายขนาดบรรจุ)",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "warn",
+    "rules": [
+     "Total Req. = Req JUN + JUL + AUG · Stock Total = WH 01 + WPP / RP · Cover (เดือน) = Stock Total ÷ (Total Req ÷ 3) · ว่างเมื่อไม่มีความต้องการ (แสดง 0)",
+     "Repeat Order = Cover < 2.5 เดือน → สั่งผลิต (แถวสินค้าหลัก) หรือ สั่งซื้อ (แถวถุง/หีบ/วัสดุ) ไม่งั้น - · เกณฑ์ 2.5 อ่านจาก config · เป็นข้อความเตือน ไม่บล็อก",
+     "ความต้องการแถวถุง/หีบ/ฟิล์ม/กล่อง/วัสดุ = ความต้องการแถวสินค้าหลัก × อัตรา BOM (อ่านจาก config ProductBOM.ratio ต่อแถว)",
+     "ตารางวัตถุดิบน้ำตาล: Req (กระสอบ) = ผลรวมความต้องการของ Item Code เดียวกันในตารางบน ÷ กก./กระสอบ · น้ำตาลรวม = Stock Total + จำนวนรอเรียกเข้า · คงเหลือ = รวม − แผนผลิต 1-6 · ยอดยกมา = คงเหลือ · คงเหลือหลัง 8-13 = ยอดยกมา − แผนผลิต 8-13 · สั่งซื้อ = MAX(แผน 8-13 − ยอดยกมา, 0) · คงเหลือติดลบได้ = แสดงเตือน",
+     "Stock · แผนผลิต · QTY · จำนวนรอเรียกเข้า ต้องเป็นตัวเลข ≥ 0 (บล็อกข้อความและค่าติดลบ) · ว่าง ≠ 0",
+     "Item Code + Pack Size ซ้ำในตารางสินค้าเดียวกัน = บล็อก (Item Code เดียวกันมีได้หลายขนาดบรรจุ)"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการสินค้า/วัสดุ (1 แถว = 1 Item Code): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 111 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 111
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G4",
+   "text": "วัตถุดิบน้ำตาล (กระสอบ): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 9 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 9
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส SFG",
+   "value": {
+    "issue_on": "first_save",
+    "code": "SFG"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ใช้ Update เดียว (วันที่ปรับปรุง) ค่าเริ่ม = วันที่บันทึก · ไม่นำข้อความ 5/3/2025 มาแสดง (พบ: เซลล์ A1 ต้นฉบับเป็นสูตรอ้างไฟล์ภายนอกแสดง \"Update : 5/3/2025\" ขัดกับ Update 19/6/26 ที่มุมขวา)",
+   "value": {
+    "where": "A1 Update",
+    "detail": "เซลล์ A1 ต้นฉบับเป็นสูตรอ้างไฟล์ภายนอกแสดง \"Update : 5/3/2025\" ขัดกับ Update 19/6/26 ที่มุมขวา",
+    "rule": "ใช้ Update เดียว (วันที่ปรับปรุง) ค่าเริ่ม = วันที่บันทึก · ไม่นำข้อความ 5/3/2025 มาแสดง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ยึด FM-PRO-08 (Doc. No. ท้ายกระดาษ) เป็นรหัสฟอร์ม (พบ: ชื่อชีต \"FM-PD-10 Stock .\" แต่ท้ายกระดาษและชื่อไฟล์ระบุ FM-PRO-08)",
+   "value": {
+    "where": "ชื่อชีต / รหัสฟอร์ม",
+    "detail": "ชื่อชีต \"FM-PD-10 Stock .\" แต่ท้ายกระดาษและชื่อไฟล์ระบุ FM-PRO-08",
+    "rule": "ยึด FM-PRO-08 (Doc. No. ท้ายกระดาษ) เป็นรหัสฟอร์ม"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ในระบบนำเข้า/กรอกสต็อก · ไม่พบ = ว่าง (ไม่แสดง #N/A) · ช่องตัวเลขรับเฉพาะ ≥ 0 (พบ: AVG.Sale/Stock ดึงด้วย VLOOKUP จาก 6 ไฟล์ภายนอกที่ลิงก์ขาด · หลายแถวเป็น #N/A และบางแถวพิมพ์ค่าตรงแทนสูตร)",
+   "value": {
+    "where": "ลิงก์ภายนอก #N/A",
+    "detail": "AVG.Sale/Stock ดึงด้วย VLOOKUP จาก 6 ไฟล์ภายนอกที่ลิงก์ขาด · หลายแถวเป็น #N/A และบางแถวพิมพ์ค่าตรงแทนสูตร",
+    "rule": "ในระบบนำเข้า/กรอกสต็อก · ไม่พบ = ว่าง (ไม่แสดง #N/A) · ช่องตัวเลขรับเฉพาะ ≥ 0"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คำนวณทุกแถวจาก Cover < เกณฑ์ · คำที่แสดงตามชนิดแถว (สินค้าหลัก = สั่งผลิต · วัสดุ = สั่งซื้อ) (พบ: บางแถวไม่มีสูตร Repeat Order แต่พิมพ์ค่า \"สั่งผลิต/สั่งซื้อ\" เอง · คำที่ใช้ต่างตามแถว (FG = สั่งผลิต · ถุง/หีบ/วัสดุ = สั่งซื้อ))",
+   "value": {
+    "where": "Repeat Order ผิดแถว",
+    "detail": "บางแถวไม่มีสูตร Repeat Order แต่พิมพ์ค่า \"สั่งผลิต/สั่งซื้อ\" เอง · คำที่ใช้ต่างตามแถว (FG = สั่งผลิต · ถุง/หีบ/วัสดุ = สั่งซื้อ)",
+    "rule": "คำนวณทุกแถวจาก Cover < เกณฑ์ · คำที่แสดงตามชนิดแถว (สินค้าหลัก = สั่งผลิต · วัสดุ = สั่งซื้อ)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-17",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ไม่นำคอลัมน์ที่ไม่มีป้ายไปแสดง (พบ: แถว 118/120 มีค่า 30 และ 90 ในคอลัมน์ V ไม่มีหัวคอลัมน์)",
+   "value": {
+    "where": "คอลัมน์ V แถวน้ำตาล",
+    "detail": "แถว 118/120 มีค่า 30 และ 90 ในคอลัมน์ V ไม่มีหัวคอลัมน์",
+    "rule": "ไม่นำคอลัมน์ที่ไม่มีป้ายไปแสดง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-18",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ระบบหา Stock ตาม Item Code ของแถวตัวเอง (พบ: เช่น Stock WH 01 ของ SG-C-L-05000 อ้าง D86 และ PB-C-L-40308 อ้าง D87 แทนแถวตัวเอง)",
+   "value": {
+    "where": "สูตรอ้างผิดแถว",
+    "detail": "เช่น Stock WH 01 ของ SG-C-L-05000 อ้าง D86 และ PB-C-L-40308 อ้าง D87 แทนแถวตัวเอง",
+    "rule": "ระบบหา Stock ตาม Item Code ของแถวตัวเอง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-19",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: แสดงตามค่าคำนวณ ไม่บล็อก · ไอคอนสัญลักษณ์ตามเกณฑ์ (พบ: เช่น 1102.29 เดือน (PB-C-L-40308) จากสต็อกฟิล์ม 20,000 เทียบความต้องการ 54)",
+   "value": {
+    "where": "Cover ผิดปกติ",
+    "detail": "เช่น 1102.29 เดือน (PB-C-L-40308) จากสต็อกฟิล์ม 20,000 เทียบความต้องการ 54",
+    "rule": "แสดงตามค่าคำนวณ ไม่บล็อก · ไอคอนสัญลักษณ์ตามเกณฑ์"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-20",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: รายงานแสดงเฉพาะแถวที่มี Item Code (พบ: แถว 116-125 มี CTR/Type แต่ไม่มีรหัสสินค้า และขอบเขตข้อมูลจริงถึงแถว 126 (dimension A1:AC232))",
+   "value": {
+    "where": "แถวว่าง/ไม่มีข้อมูล",
+    "detail": "แถว 116-125 มี CTR/Type แต่ไม่มีรหัสสินค้า และขอบเขตข้อมูลจริงถึงแถว 126 (dimension A1:AC232)",
+    "rule": "รายงานแสดงเฉพาะแถวที่มี Item Code"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-line-manager"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "warn",
+   "rules": [
+    "Total Req. = Req JUN + JUL + AUG · Stock Total = WH 01 + WPP / RP · Cover (เดือน) = Stock Total ÷ (Total Req ÷ 3) · ว่างเมื่อไม่มีความต้องการ (แสดง 0)",
+    "Repeat Order = Cover < 2.5 เดือน → สั่งผลิต (แถวสินค้าหลัก) หรือ สั่งซื้อ (แถวถุง/หีบ/วัสดุ) ไม่งั้น - · เกณฑ์ 2.5 อ่านจาก config · เป็นข้อความเตือน ไม่บล็อก",
+    "ความต้องการแถวถุง/หีบ/ฟิล์ม/กล่อง/วัสดุ = ความต้องการแถวสินค้าหลัก × อัตรา BOM (อ่านจาก config ProductBOM.ratio ต่อแถว)",
+    "ตารางวัตถุดิบน้ำตาล: Req (กระสอบ) = ผลรวมความต้องการของ Item Code เดียวกันในตารางบน ÷ กก./กระสอบ · น้ำตาลรวม = Stock Total + จำนวนรอเรียกเข้า · คงเหลือ = รวม − แผนผลิต 1-6 · ยอดยกมา = คงเหลือ · คงเหลือหลัง 8-13 = ยอดยกมา − แผนผลิต 8-13 · สั่งซื้อ = MAX(แผน 8-13 − ยอดยกมา, 0) · คงเหลือติดลบได้ = แสดงเตือน",
+    "Stock · แผนผลิต · QTY · จำนวนรอเรียกเข้า ต้องเป็นตัวเลข ≥ 0 (บล็อกข้อความและค่าติดลบ) · ว่าง ≠ 0",
+    "Item Code + Pack Size ซ้ำในตารางสินค้าเดียวกัน = บล็อก (Item Code เดียวกันมีได้หลายขนาดบรรจุ)"
+   ]
+  },
+  "repeat": {
+   "max_rows": null
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all"
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "SFG"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}

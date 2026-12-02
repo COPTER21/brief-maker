@@ -1,0 +1,40 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J008 · แบบประเมินความพร้อมโรงงานผลิตสินค้าใหม่ (FM-PRO-05) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — ผลประเมินเป็นบันทึกการตรวจ ไม่เปลี่ยนค่าในระบบ ไม่ส่งต่อ (ยังไม่มีระบบอนุมัติสินค้า/ผลิต) · เลือกสินค้า/Supplier แบบอ่านอย่างเดียว
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษมีผู้อนุมัติ 1 จุด (ผู้อนุมัติ) + ผู้ประเมิน (ผู้จัดทำ) → dynamic 1 ขั้น (ผู้จัดการฝ่ายผลิตภัณฑ์และส่งเสริมการค้า = role-mgr-sales เหมือน J003) ไม่มีวงเงิน
+doa: { required: true, mode: dynamic, default_steps: ["role-mgr-sales"], amount: none }
+
+# G3 คะแนนรวม = ผลรวมคะแนน 26 ข้อ · ผลการประเมินคำนวณจากช่วงคะแนนบนกระดาษ · คะแนนเต็มรายข้อ/เกณฑ์ผลอ่านจากแม่แบบรายการตรวจ (config)
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: block
+  rules: ["คะแนนรวม = ผลรวมคะแนนทุกข้อ (ระบบคำนวณ แก้ไม่ได้)", "คะแนนรายข้อเป็นจำนวนเต็ม 0 ถึงคะแนนเต็มของข้อ (เกิน = บล็อก)", "ต้องให้คะแนนครบ 26 ข้อก่อนส่ง", "ผลการประเมินคำนวณจากคะแนนรวม: 95-100 ผ่าน · 85-94 ผ่านแบบมีเงื่อนไข · <85 ไม่ผ่าน (ผู้ใช้เลือกเองไม่ได้)", "คะแนนต่ำกว่าคะแนนเต็ม ควรระบุหมายเหตุ (เตือน ไม่บล็อก)"]
+
+# G4 รายการตรวจคงที่ 26 ข้อ ตามแม่แบบ (ไม่เพิ่ม/ลบแถวในใบ) · PDF 26 แถวเท่ากระดาษ
+repeat: { max_rows: 26 }
+
+# G5 1:1 ไม่เพิ่มช่อง · ชื่อเอกสาร = หัวกระดาษ
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA + ช่องผู้ประเมิน · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role เห็นทั้งหมด
+visibility: { owner: true, approver: after_submit, admin_role: all }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส FRA (Factory Readiness Assessment)
+numbering: { issue_on: first_save, code: FRA }
+
+# G10 แนบไฟล์ ✓ (รูป/เอกสารหลักฐานการตรวจ) · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}

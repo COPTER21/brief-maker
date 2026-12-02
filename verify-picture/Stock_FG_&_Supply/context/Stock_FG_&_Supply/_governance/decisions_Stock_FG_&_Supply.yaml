@@ -1,0 +1,46 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J010 · Stock FG & Supply (FM-PRO-08) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — รายงานสต็อก/ความต้องการ อ่านอย่างเดียว · ไม่เปลี่ยนค่า ไม่ส่งต่อระบบอื่น (ผู้ใช้กรอก/นำเข้าสต็อกเอง)
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษไม่มีช่องลงชื่อ · ใช้ค่ามาตรฐาน dynamic 1 ขั้น (ผู้บังคับบัญชาตรวจสอบ) ให้ลูกค้ายืนยัน/ตัดออก
+doa: { required: true, mode: dynamic, default_steps: ["role-line-manager"], amount: none }
+
+# G3 สูตร 12 · ค่าคงที่ 5 อ่านจาก config · คำนวณอัตโนมัติ · เกินเกณฑ์ = เตือน ไม่บล็อก
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules:
+    - "Total Req. = Req JUN + JUL + AUG · Stock Total = WH 01 + WPP / RP · Cover (เดือน) = Stock Total ÷ (Total Req ÷ 3) · ว่างเมื่อไม่มีความต้องการ (แสดง 0)"
+    - "Repeat Order = Cover < 2.5 เดือน → สั่งผลิต (แถวสินค้าหลัก) หรือ สั่งซื้อ (แถวถุง/หีบ/วัสดุ) ไม่งั้น - · เกณฑ์ 2.5 อ่านจาก config · เป็นข้อความเตือน ไม่บล็อก"
+    - "ความต้องการแถวถุง/หีบ/ฟิล์ม/กล่อง/วัสดุ = ความต้องการแถวสินค้าหลัก × อัตรา BOM (อ่านจาก config ProductBOM.ratio ต่อแถว)"
+    - "ตารางวัตถุดิบน้ำตาล: Req (กระสอบ) = ผลรวมความต้องการของ Item Code เดียวกันในตารางบน ÷ กก./กระสอบ · น้ำตาลรวม = Stock Total + จำนวนรอเรียกเข้า · คงเหลือ = รวม − แผนผลิต 1-6 · ยอดยกมา = คงเหลือ · คงเหลือหลัง 8-13 = ยอดยกมา − แผนผลิต 8-13 · สั่งซื้อ = MAX(แผน 8-13 − ยอดยกมา, 0) · คงเหลือติดลบได้ = แสดงเตือน"
+    - "Stock · แผนผลิต · QTY · จำนวนรอเรียกเข้า ต้องเป็นตัวเลข ≥ 0 (บล็อกข้อความและค่าติดลบ) · ว่าง ≠ 0"
+    - "Item Code + Pack Size ซ้ำในตารางสินค้าเดียวกัน = บล็อก (Item Code เดียวกันมีได้หลายขนาดบรรจุ)"
+
+# G4 รายการซ้ำ — ไม่จำกัด · PDF ขั้นต่ำเท่ากระดาษ (111 + 9 แถว)
+repeat: { max_rows: null }
+
+# G5 1:1 ไม่เพิ่มช่อง · แก้แค่คำสะกดผิดชัดเจน (Descprition → Description)
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role ของหน่วยงานเจ้าของเอกสารเห็นทั้งหมด
+visibility: { owner: true, approver: after_submit, admin_role: all }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส SFG (Stock FG & Supply)
+numbering: { issue_on: first_save, code: SFG }
+
+# G10 แนบ ✓ · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}

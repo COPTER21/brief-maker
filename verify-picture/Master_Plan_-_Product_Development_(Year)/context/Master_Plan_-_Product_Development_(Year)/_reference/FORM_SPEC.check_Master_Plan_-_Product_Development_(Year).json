@@ -1,0 +1,276 @@
+{
+ "errors": [],
+ "warnings": [],
+ "signals": {
+  "fields_total": 22,
+  "by_source": {
+   "user": 19,
+   "system": 1,
+   "computed": 1,
+   "auto": 1
+  },
+  "repeat_groups": [
+   {
+    "id": "weeks",
+    "label": "คอลัมน์สัปดาห์ (WK)",
+    "min_rows": 57,
+    "fields": [
+     "F03"
+    ]
+   },
+   {
+    "id": "products",
+    "label": "รายการผลิตภัณฑ์ในแผน (ลำดับ 1–N)",
+    "min_rows": 1,
+    "fields": [
+     "F04",
+     "F05",
+     "F06",
+     "F07",
+     "F08",
+     "F09",
+     "F10",
+     "F11",
+     "F12",
+     "F13",
+     "F14"
+    ]
+   },
+   {
+    "id": "process_steps",
+    "label": "ขั้นตอน Process ต่อผลิตภัณฑ์ (แถวย่อย + แถบเวลา)",
+    "min_rows": 1,
+    "fields": [
+     "F15",
+     "F16",
+     "F17",
+     "F18"
+    ]
+   },
+   {
+    "id": "budget_lines",
+    "label": "งบประมาณต่อผลิตภัณฑ์",
+    "min_rows": 0,
+    "fields": [
+     "F19",
+     "F20",
+     "F21",
+     "F22"
+    ]
+   }
+  ],
+  "choices": [
+   {
+    "id": "brand",
+    "label": "Brand",
+    "options": [
+     "Wangkanai",
+     "Mokomoko",
+     "Festa",
+     "Nuda",
+     "Simple",
+     "Gentle",
+     "Daiwa",
+     "Others",
+     "New"
+    ]
+   },
+   {
+    "id": "category",
+    "label": "Category",
+    "options": [
+     "Food",
+     "Hygiene",
+     "Others"
+    ]
+   },
+   {
+    "id": "product_type",
+    "label": "Type",
+    "options": [
+     "NPD",
+     "Re-PKG",
+     "Promotion",
+     "Others"
+    ]
+   },
+   {
+    "id": "channel",
+    "label": "Channel",
+    "options": [
+     "MT",
+     "GT",
+     "Online",
+     "GT/Online",
+     "MT/Online",
+     "GT/MT",
+     "All",
+     "Others",
+     "OEM"
+    ]
+   },
+   {
+    "id": "process",
+    "label": "Process",
+    "options": [
+     "Feasibility",
+     "Product Development",
+     "Product Development + Negotiation",
+     "FDA Process",
+     "PKG Development",
+     "PKG Production",
+     "Mock up",
+     "Production",
+     "Production + Import Process",
+     "Internal Document Process",
+     "FG Production",
+     "FG (Stock)",
+     "Product & Commu",
+     "Product & Commu +Internal meeting",
+     "Tentative Launch",
+     "Sales Trial Period"
+    ]
+   }
+  ],
+  "formulas": [
+   {
+    "target": "F03",
+    "expr": "F02 + 7 × (n−1)",
+    "inputs": [
+     "F02"
+    ],
+    "note": "ต้นฉบับ =I3+7 ต่อกัน 57 คอลัมน์ (1-Dec-25 → 28-Dec-26)"
+   }
+  ],
+  "constants": [
+   {
+    "text": "57 สัปดาห์ (1-Dec-25 → 28-Dec-26)",
+    "meaning": "ช่วงแสดงผล timeline ของแผน",
+    "should_be": "plan.timeline_start + ค่าตั้ง config จำนวนสัปดาห์ (PlanConfig.timeline_weeks)"
+   }
+  ],
+  "signatures": [
+   {
+    "id": "S1",
+    "role_on_paper": "ผู้ช่วยผู้จัดการฝ่ายผลิตภัณฑ์ & ส่งเสริมการค้า",
+    "who": "requester",
+    "decision": [],
+    "note": "ผู้จัดทำแผน · ข้อความ 'ขอแสดงความนับถือ' · ชื่อในวงเล็บบนกระดาษเป็นข้อมูลบุคคล (pdpa)"
+   },
+   {
+    "id": "S2",
+    "role_on_paper": "กรรมการผู้จัดการ",
+    "who": "approver",
+    "decision": [],
+    "note": "ไม่มี ☐ อนุมัติ/ไม่อนุมัติบนกระดาษ · ชื่อบนกระดาษเป็นข้อมูลบุคคล (pdpa)"
+   }
+  ],
+  "control": {
+   "doc_no_on_paper": "FM-PRO-01",
+   "revision": "Rev.00 : 01/07/2569",
+   "running_no_on_paper": false,
+   "footer": "กลาง: Master Plan - Product Development (Year) · ขวา: Doc. No. : FM-PRO-01 / Rev.00 : 01/07/2569"
+  },
+  "anomalies": [
+   {
+    "where": "คอลัมน์ Main Responsible",
+    "detail": "ว่างทุกผลิตภัณฑ์ แต่ถูกใช้ใส่จำนวนเงินงบ (เช่น 1,030.93) ในแถวงบประมาณ · คอลัมน์ Type/Channel ใช้ใส่รหัสบัญชี/รหัสงบ",
+    "rule": "แยกตารางงบประมาณ (รายการ · รหัสบัญชี · รหัสงบ · จำนวนเงิน) ออกจากหัวผลิตภัณฑ์ · Main Responsible = คนในระบบ"
+   },
+   {
+    "where": "ลำดับ",
+    "detail": "ลำดับ 11 ซ้ำ 2 รายการ (Seasoning และ Rigid Tape)",
+    "rule": "ลำดับระบบรันให้อัตโนมัติ ไม่ซ้ำ"
+   },
+   {
+    "where": "Rigid Tape",
+    "detail": "ชื่อไทยเป็น 'ผงปรุงรส' (ซ้ำกับ Seasoning) และไม่มี Back up Plan",
+    "rule": "เตือนเมื่อชื่อสินค้าซ้ำกับรายการอื่นในแผนเดียวกัน · Back up Plan บังคับก่อนส่ง"
+   },
+   {
+    "where": "Clear Syrup งบประมาณ",
+    "detail": "รายการ Carton 336 / ถุง 100 ตรงกับค่าน้ำมัน/ค่าทางด่วนของรายการ 3 (น่าจะคัดลอกมา) · ค่าถุงไม่มีรหัสงบ · ค่าบล็อคพิมพ์และค่า Carton ไม่มีจำนวนเงิน",
+    "rule": "บรรทัดงบต้องมีรหัสงบ + จำนวนเงิน > 0"
+   },
+   {
+    "where": "คอลัมน์ Type",
+    "detail": "ปีเป้าหมาย 2027 พิมพ์ไว้ใต้ Type และป้ายวันที่ 1-Jan-27/1-Feb-27 อยู่ในคอลัมน์สัปดาห์สุดท้ายเพราะเกินช่วง timeline",
+    "rule": "แยกช่องปีเป้าหมาย · แถบเวลาที่เกินช่วงแสดงเป็นลูกศร '→ วันที่'"
+   },
+   {
+    "where": "ชื่อ Process",
+    "detail": "'Production Development' (รายการ 5, 8) ปน 'Product Development' · 'Product & Commu ' มีช่องว่างท้าย",
+    "rule": "Process เลือกจากรายการมาตรฐาน"
+   },
+   {
+    "where": "คำสะกด",
+    "detail": "'บริสุทธฺื' · 'ความเสื่ยง' · 'ซึึ่ง'",
+    "rule": "G5 แก้เฉพาะคำสะกดผิดชัดเจน"
+   }
+  ],
+  "pdpa_fields": [
+   "Main Responsible"
+  ],
+  "needs": {
+   "doa": true,
+   "doccfg": true,
+   "thai_doc_replica": true,
+   "mdoc": true,
+   "ntf": true
+  },
+  "gate": [
+   {
+    "cat": "G1",
+    "why": "ทุกครั้ง — เอกสารนี้เปลี่ยนค่าในระบบ / ส่งต่อระบบอื่นเมื่ออนุมัติไหม"
+   },
+   {
+    "cat": "G2",
+    "why": "มีช่องลงชื่อผู้อนุมัติ 1 จุด (กรรมการผู้จัดการ) — สายอนุมัติ DOA: dynamic? ค่าเริ่มกี่ขั้น? วงเงิน?"
+   },
+   {
+    "cat": "G3",
+    "why": "สูตร 1 · ค่าคงที่บนกระดาษ 1 (57 สัปดาห์ (1-Dec-25 → 28-Dec-26) → plan.timeline_start + ค่าตั้ง config จำนวนสัปดาห์ (PlanConfig.timeline_weeks)) — ค่ามาจากไหน · เกิน/ขัดแย้งแล้วเตือนหรือบล็อก"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"คอลัมน์สัปดาห์ (WK)\" บนกระดาษ 57 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"รายการผลิตภัณฑ์ในแผน (ลำดับ 1–N)\" บนกระดาษ 1 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"ขั้นตอน Process ต่อผลิตภัณฑ์ (แถวย่อย + แถบเวลา)\" บนกระดาษ 1 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"งบประมาณต่อผลิตภัณฑ์\" บนกระดาษ 0 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G5",
+    "why": "ช่องตามกระดาษ 22 ช่อง — ยืนยัน 1:1 (ห้ามเพิ่มช่อง เช่น หมายเหตุ) · รวม/แยกช่องไหม"
+   },
+   {
+    "cat": "G6",
+    "why": "ลายเซ็น 2 จุดบนกระดาษ — แถวล่างต่อขั้น DOA · ลายมือชื่อภาพหรือข้อความ \"ส่งในระบบ\""
+   },
+   {
+    "cat": "G7",
+    "why": "ไม่อนุมัติแล้ว: จบใบ (ทำซ้ำใหม่) หรือกลับเป็นร่าง · ใครยกเลิกได้ สถานะไหน"
+   },
+   {
+    "cat": "G8",
+    "why": "ใครเห็นอะไร: เจ้าของ · ผู้อนุมัติ (หลังส่ง) · HR/ผู้ดูแล"
+   },
+   {
+    "cat": "G9",
+    "why": "เลขที่ออกเมื่อไร (บันทึกครั้งแรก/ตอนส่ง) · Doc No. บนกระดาษ FM-PRO-01"
+   },
+   {
+    "cat": "G10",
+    "why": "ของจากโครงมาตรฐานที่กระดาษไม่มี: แนบไฟล์ · ทำซ้ำ · ส่งออก CSV · ประกาศเมื่ออนุมัติ"
+   }
+  ]
+ }
+}

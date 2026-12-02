@@ -1,0 +1,28 @@
+feature_id: F-TMP-001
+name: Master Plan - Product Development (Year)
+code: MPD
+events:
+- id: mpd_cancelled
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+  frd_ref: 03_LOGIC F-TMP-001-FN-06, F-TMP-001-FN-08
+- id: mpd_responsible_assigned
+  trigger: → approved · ต่อผลิตภัณฑ์ที่มี Main Responsible
+  recipients:
+  - products[].main_responsible
+  template: แผน **{doc_no}** ปี {plan_year} อนุมัติแล้ว — คุณเป็นผู้รับผิดชอบหลักของ
+    {product_name}
+  channel: in-app
+  optional: true
+  why: ผู้รับผิดชอบหลักแต่ละผลิตภัณฑ์ต้องรู้ว่าแผนที่ตนรับผิดชอบเริ่มใช้แล้ว
+  frd_ref: 03_LOGIC F-TMP-001-FN-04, F-TMP-001-FN-08
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result

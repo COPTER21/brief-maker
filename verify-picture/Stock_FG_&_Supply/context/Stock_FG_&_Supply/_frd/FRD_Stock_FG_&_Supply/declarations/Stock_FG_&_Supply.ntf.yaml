@@ -1,0 +1,23 @@
+feature_id: F-TMP-010
+name: Stock FG & Supply
+code: SFG
+events:
+- id: sfg_cancelled
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+  frd_ref: 03_LOGIC F-TMP-010-FN-06, F-TMP-010-FN-08
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'ไม่มี event ธุรกิจเพิ่ม: ส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine ·
+  Cover ต่ำกว่าเกณฑ์/ติดลบ = แสดงสัญลักษณ์และข้อความ สั่งผลิต/สั่งซื้อ ในรายงาน ไม่ใช่ข้อยกเว้นที่ต้องแจ้ง'
+dropped:
+- id: sfg_over_limit_approved
+  why: เกินเกณฑ์ Cover = แสดงในรายงานตาม G3 (เตือนไม่บล็อก) · ไม่มีวงเงิน · ไม่ต้องแจ้งหลังอนุมัติ

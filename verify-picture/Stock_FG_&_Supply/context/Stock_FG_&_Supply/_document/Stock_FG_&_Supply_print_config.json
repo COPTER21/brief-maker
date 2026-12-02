@@ -1,0 +1,40 @@
+{
+  "doc_type": "SFG",
+  "mode": "replica",
+  "template_ref": "form.tpl.html",
+  "template_version": "v1",
+  "profile_ref": "profile.json",
+  "form_code": "FM-PRO-08",
+  "revision": "Rev.00 : 01/07/2569",
+  "paper": "A4-portrait",
+  "paper_note": "ต้นฉบับ xlsx พิมพ์ A4 แนวนอน 3 หน้า ที่ scale 35% (111 แถวสินค้า/วัสดุ + ตารางน้ำตาลกระสอบ 9 แถว · 21 คอลัมน์ที่เห็นในพื้นที่พิมพ์) → ที่ 8pt ไม่พอ 3 หน้าแนวนอน · ออกแบบตาม thai-doc R10 แนวตั้ง: หน้า 1 = หัว + รายการ ≤ page1_max_rows · หน้าถัดไป = ใบต่อ ≤ next_max_rows · ตารางน้ำตาล (2 ตาราง) + ลงชื่อ อยู่หน้าสุดท้าย · page_total ตามแถวจริง",
+  "pages": 2,
+  "page_split": { "page1_max_rows": 20, "next_max_rows": 24, "signs_on": "last_page", "more_rows": "เพิ่มหน้าใบต่อทีละ 24 แถว (page_total ตามจริง · รายงานเต็ม 111 แถว ≈ 8 หน้า + ตารางน้ำตาล · กรองตามกลุ่ม CTR/Type ก่อนพิมพ์ได้)" },
+  "min_rows": 0,
+  "dense_when_rows_over": 20,
+  "header_source": "organization_snapshot_at_numbering",
+  "sign_boxes": [
+    { "box": "requester", "label": "ผู้จัดทำ", "show_date": true },
+    { "box": "doa_step:*", "label": "from_doa_step", "show_decision": true, "show_date": true }
+  ],
+  "decision_words": {
+    "default": { "approve": "อนุมัติ", "reject": "ไม่อนุมัติ" },
+    "by_role": { "role-line-manager": { "approve": "ตรวจสอบแล้ว", "reject": "ไม่ผ่านการตรวจสอบ" } }
+  },
+  "config_reads": {
+    "cover_threshold_months": "StockSupplyConfig.cover_threshold_months (ค่าเริ่ม 2.5 → Cover ต่ำกว่าเกณฑ์ = ตัวพิมพ์ตัวหนา · หน้าจอ: ไอคอนสัญลักษณ์ 3 ระดับ)",
+    "req_window_months": "StockSupplyConfig.req_window_months (ค่าเริ่ม 3 → หารความต้องการรวมเป็นรายเดือน)",
+    "bom_ratio": "ProductBOM.ratio (อัตราแปลงความต้องการสินค้าหลัก → ถุง/หีบ/ฟิล์ม/วัสดุ)",
+    "sack_weight_kg": "Product.sack_weight_kg (50 / 40 กก. ต่อกระสอบ)",
+    "req_months": "StockSupplyConfig.req_months (ค่าเริ่ม JUN'26 JUL'26 AUG'26 · ช่วงแผนผลิต 1-6 / 8-13)"
+  },
+  "footer_left": "เลขที่ {doc.no} · (ร่าง) · เอกสารนี้จัดทำโดยระบบ CUBE NATIVE",
+  "footer_right": "Doc. No. : {form_code} · หน้า {page_no}/{page_total}",
+  "sign_layout": {
+    "source": "approval_chain snapshot (ผู้จัดทำ + จำนวนขั้นตามที่ตั้งใน DOA)",
+    "max_per_row": 4,
+    "split": "even",
+    "dense_when_steps_over": 4,
+    "keep_together": true
+  }
+}

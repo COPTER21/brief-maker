@@ -1,0 +1,30 @@
+# ntf-declaration v1.2 — suggest จาก DECISIONS.lock · แก้/เติมก่อน brief
+feature_id: F-TMP-008
+name: แบบประเมินความพร้อมโรงงานผลิตสินค้าใหม่
+code: FRA
+events:
+- id: fra_cancelled
+  frd_ref: '03_LOGIC F-TMP-008-FN-06, F-TMP-008-FN-08'
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+- id: fra_result_attention
+  frd_ref: '03_LOGIC F-TMP-008-FN-04, F-TMP-008-FN-08'
+  trigger: pending_approval → approved (อนุมัติขั้นสุดท้าย) และผลการประเมิน = ผ่านแบบมีเงื่อนไข หรือ ไม่ผ่าน
+  recipients:
+  - doc_owner
+  template: '**{doc_no}** {product_name} ผลการประเมินความพร้อมโรงงาน: {result} (คะแนนรวม {total_score}/100) — กรุณาติดตามแก้ไขข้อที่ได้คะแนนไม่เต็มก่อนผลิต'
+  channel: in-app+email
+  optional: false
+  why: ผลไม่ผ่าน/ผ่านแบบมีเงื่อนไข ต้องมีคนติดตามแก้ไขก่อนผลิตสินค้าใหม่ — DOA engine แจ้งแค่ผลอนุมัติ ไม่รู้ผลคะแนน
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'event ธุรกิจเฉพาะ: fra_result_attention (ผลไม่ผ่าน/มีเงื่อนไข) · สถานะส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine · (เติม event ธุรกิจเฉพาะของเอกสาร (เช่น มีเงินคืน/ใช้เกิน · มอบหมาย · ไฟล์แนบ)
+  จาก calc.rules / state machine ก่อน brief · event ที่มี review: true ต้องตัดสินว่าเก็บหรือไม่'

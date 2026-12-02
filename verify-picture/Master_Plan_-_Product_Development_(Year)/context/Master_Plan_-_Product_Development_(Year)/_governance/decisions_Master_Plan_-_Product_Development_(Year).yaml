@@ -1,0 +1,34 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# G1 ผลต่อระบบ — แผนแม่บทเป็นเอกสารวางแผน ไม่เปลี่ยนค่า ไม่ส่งต่อ (รหัสงบ/รหัสบัญชีผู้ใช้กรอกเป็นเลขอ้างอิงเอง)
+config_changes: []
+post_to: []
+# G2 — ช่องลงชื่อผู้อนุมัติบนกระดาษ 1 จุด (กรรมการผู้จัดการ) → 1 ขั้น · ไม่มีช่วงวงเงินบนกระดาษ
+doa: { required: true, mode: dynamic, default_steps: ["role-ceo"], amount: none }
+# G3
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules:
+    - "คอลัมน์สัปดาห์ = วันเริ่ม timeline + 7 วัน × ลำดับ · จำนวนสัปดาห์อ่านจาก config (ค่าเริ่ม 57)"
+    - "แถบเวลา: สัปดาห์สิ้นสุด ≥ สัปดาห์เริ่ม (ขัดแย้ง = บล็อก)"
+    - "บรรทัดงบประมาณต้องมีรหัสงบ + จำนวนเงิน > 0"
+    - "ลำดับผลิตภัณฑ์ระบบรันให้ ไม่ซ้ำ"
+    - "ชื่อผลิตภัณฑ์ซ้ำกับรายการอื่นในแผนเดียวกัน = เตือน"
+    - "ปีเป้าหมาย ≥ ปีแผน · แถบเวลาเกินช่วง timeline แสดงเป็นป้ายวันที่ท้ายแถว"
+# G4 — ไม่จำกัด · PDF ขั้นต่ำเท่ากระดาษ
+repeat: { max_rows: null }
+# G5 — 1:1 ไม่เพิ่มช่อง · แก้คำสะกดผิดชัดเจน · แยกตารางงบประมาณออกจากคอลัมน์ Type/Channel/Main Responsible ตามที่กระดาษใช้จริง
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+# G6
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+# G7
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+# G8
+visibility: { owner: true, approver: after_submit, admin_role: all }
+# G9 — เอกสารภายใน ไม่ใช่การเงิน → ออกตอนบันทึกครั้งแรก · รหัสย่อจาก Master Plan Development
+numbering: { issue_on: first_save, code: MPD }
+# G10
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+extend: {}
+fit: {}

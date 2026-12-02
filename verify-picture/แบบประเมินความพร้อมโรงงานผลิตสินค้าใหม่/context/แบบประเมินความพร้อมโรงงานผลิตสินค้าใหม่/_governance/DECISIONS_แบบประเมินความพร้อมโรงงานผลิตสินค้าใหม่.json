@@ -1,0 +1,379 @@
+{
+ "req": "REQ-TMP-008",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 1 ขั้น: role-mgr-sales · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-mgr-sales"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "ค่าคงที่อ่านจาก config: \"คะแนนเต็มต่อข้อ 5 / 2 และเลขหมวด (20)(10)(20)(15)(25)(10)\" → FactoryReadinessTemplate (แม่แบบรายการตรวจ), \"ผ่าน (95-100) · ผ่านแบบมีเงื่อนไข (85-94) · ไม่ผ่าน (<85)\" → FactoryReadinessTemplate.grade_bands · คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = บล็อก · คะแนนรวม = ผลรวมคะแนนทุกข้อ (ระบบคำนวณ แก้ไม่ได้) · คะแนนรายข้อเป็นจำนวนเต็ม 0 ถึงคะแนนเต็มของข้อ (เกิน = บล็อก) · ต้องให้คะแนนครบ 26 ข้อก่อนส่ง · ผลการประเมินคำนวณจากคะแนนรวม: 95-100 ผ่าน · 85-94 ผ่านแบบมีเงื่อนไข · <85 ไม่ผ่าน (ผู้ใช้เลือกเองไม่ได้) · คะแนนต่ำกว่าคะแนนเต็ม ควรระบุหมายเหตุ (เตือน ไม่บล็อก)",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "block",
+    "rules": [
+     "คะแนนรวม = ผลรวมคะแนนทุกข้อ (ระบบคำนวณ แก้ไม่ได้)",
+     "คะแนนรายข้อเป็นจำนวนเต็ม 0 ถึงคะแนนเต็มของข้อ (เกิน = บล็อก)",
+     "ต้องให้คะแนนครบ 26 ข้อก่อนส่ง",
+     "ผลการประเมินคำนวณจากคะแนนรวม: 95-100 ผ่าน · 85-94 ผ่านแบบมีเงื่อนไข · <85 ไม่ผ่าน (ผู้ใช้เลือกเองไม่ได้)",
+     "คะแนนต่ำกว่าคะแนนเต็ม ควรระบุหมายเหตุ (เตือน ไม่บล็อก)"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการตรวจ (หมวด 1–6 รวม 26 ข้อ): สูงสุด 26 แถว · PDF อย่างน้อย 26 แถวตามกระดาษ",
+   "value": {
+    "max_rows": 26,
+    "min_rows": 26
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส FRA",
+   "value": {
+    "issue_on": "first_save",
+    "code": "FRA"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ชื่อเอกสาร = หัวกระดาษ · ชื่อในไฟล์เก็บเป็น alias (พบ: หัวกระดาษ 'แบบประเมินความพร้อมโรงงานผลิตสินค้าใหม่' แต่ชื่อไฟล์/คำขอเป็น '…ก่อนผลิตสินค้าใหม่')",
+   "value": {
+    "where": "ชื่อเอกสาร",
+    "detail": "หัวกระดาษ 'แบบประเมินความพร้อมโรงงานผลิตสินค้าใหม่' แต่ชื่อไฟล์/คำขอเป็น '…ก่อนผลิตสินค้าใหม่'",
+    "rule": "ชื่อเอกสาร = หัวกระดาษ · ชื่อในไฟล์เก็บเป็น alias"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คะแนนรายข้อเป็นจำนวนเต็ม 0..คะแนนเต็ม → ผลรวมเป็นจำนวนเต็ม ไม่มีช่องว่าง (พบ: ช่วง 85-94 กับ 95-100 ไม่ครอบคลุมคะแนนทศนิยม (เช่น 94.5))",
+   "value": {
+    "where": "ผลการประเมิน",
+    "detail": "ช่วง 85-94 กับ 95-100 ไม่ครอบคลุมคะแนนทศนิยม (เช่น 94.5)",
+    "rule": "คะแนนรายข้อเป็นจำนวนเต็ม 0..คะแนนเต็ม → ผลรวมเป็นจำนวนเต็ม ไม่มีช่องว่าง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ระบบคำนวณจาก F13 · ผู้ใช้เลือกเองไม่ได้ (ป้องกันติ๊กขัดกับคะแนน) (พบ: กระดาษเป็นช่องติ๊กให้คนเลือก แต่ถูกกำหนดโดยคะแนนรวม)",
+   "value": {
+    "where": "ผลการประเมิน",
+    "detail": "กระดาษเป็นช่องติ๊กให้คนเลือก แต่ถูกกำหนดโดยคะแนนรวม",
+    "rule": "ระบบคำนวณจาก F13 · ผู้ใช้เลือกเองไม่ได้ (ป้องกันติ๊กขัดกับคะแนน)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คะแนนรวม ≤ 100 · แต่ละข้อ ≤ คะแนนเต็ม · ต้องให้คะแนนครบทุกข้อก่อนส่ง (พบ: ค่าพิมพ์ในแม่แบบ 0 และผลรวมคะแนนเต็มของ 26 ข้อ = 100)",
+   "value": {
+    "where": "คะแนนรวม",
+    "detail": "ค่าพิมพ์ในแม่แบบ 0 และผลรวมคะแนนเต็มของ 26 ข้อ = 100",
+    "rule": "คะแนนรวม ≤ 100 · แต่ละข้อ ≤ คะแนนเต็ม · ต้องให้คะแนนครบทุกข้อก่อนส่ง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คง layout ตามกระดาษ (พบ: ช่องคอลัมน์ 'หมวด' ใช้ใส่เลขข้อ (1.1…) และแถวหมวดเป็นแถวสีส้มอ่อนรวมคอลัมน์)",
+   "value": {
+    "where": "หัวตาราง",
+    "detail": "ช่องคอลัมน์ 'หมวด' ใช้ใส่เลขข้อ (1.1…) และแถวหมวดเป็นแถวสีส้มอ่อนรวมคอลัมน์",
+    "rule": "คง layout ตามกระดาษ"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-17",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: แบบพิมพ์ตัดบรรทัดให้เห็นครบ ไม่ย่อฟอนต์ < 8pt (พบ: ข้อ 4.2 และ 5.4 ข้อความยาวเกินความกว้างคอลัมน์ในต้นฉบับ (ถูกตัด))",
+   "value": {
+    "where": "ข้อความในช่อง",
+    "detail": "ข้อ 4.2 และ 5.4 ข้อความยาวเกินความกว้างคอลัมน์ในต้นฉบับ (ถูกตัด)",
+    "rule": "แบบพิมพ์ตัดบรรทัดให้เห็นครบ ไม่ย่อฟอนต์ < 8pt"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-18",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คงถ้อยคำตามกระดาษ (เป็นข้อความคงที่ ไม่ใช่ข้อมูลส่วนบุคคล) (พบ: ข้อความอ้างชื่อบริษัท 'ครีเดนซ์')",
+   "value": {
+    "where": "รายการตรวจ 2.1",
+    "detail": "ข้อความอ้างชื่อบริษัท 'ครีเดนซ์'",
+    "rule": "คงถ้อยคำตามกระดาษ (เป็นข้อความคงที่ ไม่ใช่ข้อมูลส่วนบุคคล)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-mgr-sales"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "block",
+   "rules": [
+    "คะแนนรวม = ผลรวมคะแนนทุกข้อ (ระบบคำนวณ แก้ไม่ได้)",
+    "คะแนนรายข้อเป็นจำนวนเต็ม 0 ถึงคะแนนเต็มของข้อ (เกิน = บล็อก)",
+    "ต้องให้คะแนนครบ 26 ข้อก่อนส่ง",
+    "ผลการประเมินคำนวณจากคะแนนรวม: 95-100 ผ่าน · 85-94 ผ่านแบบมีเงื่อนไข · <85 ไม่ผ่าน (ผู้ใช้เลือกเองไม่ได้)",
+    "คะแนนต่ำกว่าคะแนนเต็ม ควรระบุหมายเหตุ (เตือน ไม่บล็อก)"
+   ]
+  },
+  "repeat": {
+   "max_rows": 26
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all"
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "FRA"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}
