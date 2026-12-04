@@ -1,0 +1,51 @@
+# unattended — AI-DEFAULT ทุกหมวด รอลูกค้ายืนยัน
+# J005 · Feasibility Product (Tissue) (FM-PRO-02) · ตอบตาม 4_knowledge/governance/unattended-policy.md
+
+# G1 ผลต่อระบบ — ใบวิเคราะห์ความเป็นไปได้ด้านต้นทุน/ราคา/Margin ต่อช่องทาง ไม่เปลี่ยนค่าในระบบ (ไม่อัปเดต Price List / Transfer Price / Product Master) ไม่ส่งต่อระบบอื่น · อ่านอย่างเดียวจาก Product Master
+config_changes: []
+post_to: []
+
+# G2 สายอนุมัติ — กระดาษมีผู้ลงนามพิจารณา 2 จุด (ผู้ตรวจสอบ · ผู้อนุมัติ) → dynamic 2 ขั้น ไม่มีวงเงิน (กระดาษไม่มีช่วงวงเงิน)
+doa: { required: true, mode: dynamic, default_steps: ["role-line-manager", "role-mgr-sales"], amount: none }
+
+# G3 สูตร 55 · ค่าคงที่ 6 อ่านจาก config · คำนวณอัตโนมัติ · เกินเกณฑ์ = เตือน · แก้สูตรที่ผิดในต้นฉบับ
+calc:
+  constants_from_config: true
+  auto_compute: true
+  over_limit: warn
+  rules:
+    - "VAT 1.07 อ่านจาก TaxConfig.vat_rate · GP เป้าหมาย 10% · สูญเสียพัสดุ 3% · รายการช่องทางออนไลน์ · ขั้นราคา GT อ่านจาก FeasibilityConfig"
+    - "ทุกช่องทาง (MT Normal/In-store/Mail · GT · ออนไลน์) คิด Margin จาก Transfer Price ใหม่ (วันมีผลล่าสุด) ของสินค้าแถวนั้น — แก้ต้นฉบับที่ MT ใช้ราคาปัจจุบัน/พิมพ์ 0 ทับสูตร"
+    - "THB/unit = Transfer Price ÷ units/ctn ทุกตาราง (แก้ =AK/AP)"
+    - "ออนไลน์: ค่าขนส่ง WPP-WH = Cost Freight ของสินค้า ÷ Pack Per Carton (แก้ 32 ตายตัว) · Margin = Net receive − Transfer Price ใหม่ ÷ Pack Per Carton (แก้ =BM-AJ)"
+    - "ตัวหาร 0 → แสดง 0 ไม่ error · Margin ติดลบ = เตือน (สีแดง) ไม่บล็อก"
+    - "ราคา/ต้นทุน/จำนวนติดลบ = บล็อก · % ต้อง 0–99.99 (≥100 บล็อก) · units/ctn และ Pack Per Carton > 0 (บล็อก)"
+    - "สินค้าซ้ำในตารางเดียวกัน = บล็อก · ช่องทาง+หน่วยขายซ้ำในสินค้าเดียวกัน = บล็อก · สินค้าตาราง B ต้องมีช่องทางอย่างน้อย 1 แถว (บล็อก)"
+    - "In-store GP/Trade term/DC/ขนส่ง/Licensing เว้นว่าง = ใช้ค่าของ Normal (แก้ได้) ตามสูตรต้นฉบับ =AS =AW =AY =BA =BC"
+    - "ช่องทาง MT/GT ที่ยังไม่มีราคา (RSP/ราคา Step = 0 หรือว่าง) ไม่คิด Net receive/Margin (แสดง -) · Mail คิดต่อจาก In-store"
+    - "สินค้าระบุแบบม้วน (Length) หรือแบบแผ่น (L + Sheets) อย่างน้อยหนึ่งแบบ (บล็อก) · Net Weight เลือกสูตรตามแบบ"
+    - "วันมีผล Transfer Price ใหม่ต้องไม่ก่อนวันมีผลปัจจุบัน (บล็อก) · Margin % เมื่อ Net receive ≤ 0 แสดง 0"
+
+# G4 รายการซ้ำ — ไม่จำกัด · PDF อย่างน้อยเท่ากระดาษ (สินค้า 3 แถว · ช่องทางออนไลน์ 10 แถว)
+repeat: { max_rows: null }
+
+# G5 1:1 ไม่เพิ่มช่อง · แก้คำสะกดผิดชัดเจน (Yeild/recive/Magin/Bath/Platfrom/คำนวน)
+fidelity: { one_to_one: true, add_fields: [], merge_split: [] }
+
+# G6 แถวล่าง 1 ช่องต่อขั้น DOA · ข้อความ "พิจารณาในระบบ" ไม่ใช้ภาพ
+signature: { layout: row-bottom, per_doa_step: true, handwriting_image: false }
+
+# G7 ไม่อนุมัติ → กลับร่างเลขเดิม · ยกเลิกได้ เจ้าของ + admin role · ร่าง/รออนุมัติ · เหตุผลบังคับ
+reject_cancel: { on_reject: back_to_draft, cancel_by: [owner, admin_role], cancel_states: [draft, pending], reason_required: true }
+
+# G8 เจ้าของ · ผู้อนุมัติหลังส่ง · admin role ของหน่วยงานเจ้าของเอกสารเห็นทั้งหมด · ข้อมูลต้นทุน (คอลัมน์ซ่อนตอนพิมพ์) เห็นเฉพาะกลุ่มนี้ และไม่พิมพ์ลงแบบพิมพ์
+visibility: { owner: true, approver: after_submit, admin_role: all, cost_fields: owner_approver_admin_only, cost_on_print: false }
+
+# G9 ออกเลขตอนบันทึกครั้งแรก (เอกสารภายใน) · รหัส FPT (Feasibility Product Tissue — ไม่มี [CODE] ในชื่อไฟล์ · หลีกเลี่ยง ACL MPD PCR PKR PDR)
+numbering: { issue_on: first_save, code: FPT }
+
+# G10 แนบ ✓ · CSV ✓ · ทำซ้ำ ✗ · ประกาศ ✗
+extras: { attachments: true, copy: false, export_csv: true, announce: false }
+
+extend: {}
+fit: {}

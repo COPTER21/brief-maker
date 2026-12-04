@@ -1,0 +1,23 @@
+# ntf-declaration v1.2 — suggest จาก DECISIONS.lock · ตัดสิน review แล้ว
+feature_id: F-TMP-005
+name: Feasibility Product (Tissue)
+code: FPT
+events:
+- id: fpt_cancelled
+  trigger: pending_approval → cancelled
+  recipients:
+  - current_step_approver
+  template: '**{doc_no}** ถูกยกเลิกโดย {actor} — {reason}'
+  channel: in-app
+  optional: true
+  why: ยกเลิกระหว่างรออนุมัติ — ผู้อนุมัติขั้นปัจจุบันต้องรู้ว่าไม่ต้องพิจารณาแล้ว
+    (DOA engine ไม่ยิงกรณีนี้)
+  frd_ref: 03_LOGIC F-TMP-005-FN-06, F-TMP-005-FN-08
+excluded:
+- doa_escalate
+- doa_pending
+- doa_result
+note: 'สถานะส่ง/อนุมัติ/ไม่อนุมัติ ใช้ doa_* ของ DOA engine · ใบวิเคราะห์ไม่มีผู้รับภายนอก (ไม่มีช่อง เรียน) จึงไม่มี event ส่งต่อ'
+dropped:
+- id: fpt_over_limit_approved
+  why: ไม่มีวงเงิน · Margin ติดลบ (G3 = เตือน) แสดงเป็นสีแดง + แถบเตือนบนหน้าจอผู้นำเสนอก่อนส่ง และในมุมมองผู้พิจารณาก่อนตัดสิน — ไม่ต้องแจ้งซ้ำหลังอนุมัติ

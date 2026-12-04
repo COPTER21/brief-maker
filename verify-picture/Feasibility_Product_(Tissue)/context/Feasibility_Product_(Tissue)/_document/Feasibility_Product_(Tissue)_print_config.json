@@ -1,0 +1,42 @@
+{
+  "doc_type": "FPT",
+  "mode": "replica",
+  "template_ref": "form.tpl.html",
+  "template_version": "v1",
+  "profile_ref": "profile.json",
+  "form_code": "FM-PRO-02",
+  "revision": "Rev.00 : 01/07/2569",
+  "paper": "A4-portrait",
+  "paper_note": "ต้นฉบับ xlsx เป็น A4 แนวนอน 3 หน้า (ตาราง A กว้าง ~70 คอลัมน์ที่พิมพ์ · ตัดหน้าแนวตั้งที่ AO/CA) · ระบบล็อก A4 แนวตั้ง → ออกแบบ 2 หน้าตาม thai-doc R10 โดยแบ่งคอลัมน์เป็นแถบซ้อนกันตามกลุ่มหัวตารางเดิม: หน้า 1 = ตาราง A (Products/Specification/Transfer Price · MT Normal · MT In-store · MT Mail · General Trade) · หน้า 2 = ตาราง B (Products/Specification/Transfer Price · ช่องทางออนไลน์ 2 แถบ) + ขอแสดงความนับถือ + ลงชื่อ · คอลัมน์ต้นทุนที่ต้นฉบับซ่อนตอนพิมพ์ไม่พิมพ์",
+  "pages": 2,
+  "page_split": { "mt_rows_per_page": 3, "channel_rows_per_page": 12, "signs_on": "last_page", "more_rows": "สินค้า MT/GT เกิน 3 → เพิ่มหน้าตาราง A ทีละ 3 สินค้า (หน้าละ 5 แถบคอลัมน์) · ช่องทางออนไลน์เกิน 12 → เพิ่มหน้าตาราง B ทีละ 12 แถว (page_total ตามจริง)" },
+  "min_rows": { "products_mt": 3, "products_online": 1, "channels": 10 },
+  "dense_when_rows_over": 0,
+  "header_source": "organization_snapshot_at_numbering",
+  "hidden_on_print": ["wpp_code", "parent_roll_grade", "parent_roll_cost", "net_weight_kg", "loss_pct", "yield_ctn_per_ton", "cost_*", "total_cost", "total_cost_gp", "tp_prev", "tp_current", "tp_current_per_unit", "margin_current", "margin_current_pct", "tp_per_sale_unit"],
+  "sign_boxes": [
+    { "box": "requester", "label": "ผู้นำเสนอ", "show_date": true },
+    { "box": "doa_step:*", "label": "from_doa_step", "show_decision": true, "show_date": true }
+  ],
+  "decision_words": {
+    "default": { "approve": "อนุมัติ", "reject": "ไม่อนุมัติ" },
+    "by_role": { "role-line-manager": { "approve": "ตรวจสอบแล้ว", "reject": "ไม่ผ่านการตรวจสอบ" } }
+  },
+  "config_reads": {
+    "vat_rate": "TaxConfig.vat_rate (ค่าเริ่ม 0.07 → ÷1.07)",
+    "target_gp_pct": "FeasibilityConfig.target_gp_pct (ค่าเริ่ม 0.10 → Total Cost +GP10% · ไม่พิมพ์)",
+    "parcel_loss_pct": "FeasibilityConfig.parcel_loss_pct (ค่าเริ่ม 0.03 → หัวคอลัมน์ สูญเสีย 3%)",
+    "online_channels": "FeasibilityConfig.online_channels (Shopee · Lazada · Tiktok · Makro pro · Platform)",
+    "gt_price_steps": "FeasibilityConfig.gt_price_steps (Step 1 1-4 Ctn. · Step 2 5 Ctn. Up · คันรถ)"
+  },
+  "number_format": { "money": "#,##0.00 · 0 = \"-\" · ติดลบ = (x.xx)", "percent": "0.00% · ติดลบ -x.xx%", "spec": "GSM/W/L ทศนิยม 1 · Length ทศนิยม 2 · 0 = \"-\"" },
+  "footer_left": "เลขที่ {doc.no} · (ร่าง) · เอกสารนี้จัดทำโดยระบบ CUBE NATIVE",
+  "footer_right": "Doc. No. : {form_code} · {revision} · หน้า {page_no}/{page_total}",
+  "sign_layout": {
+    "source": "approval_chain snapshot (ผู้นำเสนอ + จำนวนขั้นตามที่ตั้งใน DOA)",
+    "max_per_row": 4,
+    "split": "even",
+    "dense_when_steps_over": 4,
+    "keep_together": true
+  }
+}

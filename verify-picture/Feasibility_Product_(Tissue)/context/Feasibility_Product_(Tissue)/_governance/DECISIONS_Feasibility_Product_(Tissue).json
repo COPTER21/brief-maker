@@ -1,0 +1,524 @@
+{
+ "req": "REQ-TMP-005",
+ "status": "พร้อมเริ่มทำ",
+ "ready": true,
+ "decisions": [
+  {
+   "id": "DEC-01",
+   "cat": "G1",
+   "text": "อนุมัติแล้วไม่เปลี่ยนค่าในระบบ",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-02",
+   "cat": "G1",
+   "text": "ไม่ส่งต่อระบบอื่นรอบนี้ (ประกาศ event ไว้ใน FRD แต่ไม่ยิง)",
+   "value": [],
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-03",
+   "cat": "G2",
+   "text": "สายอนุมัติตั้งที่ DOA กลาง (dynamic) · ค่าเริ่ม 2 ขั้น: role-line-manager, role-mgr-sales · วงเงิน: ไม่มี",
+   "value": {
+    "required": true,
+    "mode": "dynamic",
+    "default_steps": [
+     "role-line-manager",
+     "role-mgr-sales"
+    ],
+    "amount": "none"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "doa-declaration",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-04",
+   "cat": "G3",
+   "text": "ค่าคงที่อ่านจาก config: \"1.07 (÷1.07 ใน Net Ex-vat · Price EX-VAT)\" → TaxConfig.vat_rate, \"GP10% (Total Cost +GP10%)\" → FeasibilityConfig.target_gp_pct, \"สูญเสีย 3%\" → FeasibilityConfig.parcel_loss_pct, \"32 (=IFERROR(32/AP,0))\" → products[].cost_freight (Cost Freight ของสินค้า), \"Shopee · Lazada · Tiktok · Makro pro · Platfrom (+ CTN.)\" → FeasibilityConfig.online_channels, \"Step 1 1-4 Ctn. · Step 2 5 Ctn. Up · คันรถ\" → FeasibilityConfig.gt_price_steps · คำนวณให้อัตโนมัติ ผู้ใช้ปรับได้ · เกินเกณฑ์ = เตือน · VAT 1.07 อ่านจาก TaxConfig.vat_rate · GP เป้าหมาย 10% · สูญเสียพัสดุ 3% · รายการช่องทางออนไลน์ · ขั้นราคา GT อ่านจาก FeasibilityConfig · ทุกช่องทาง (MT Normal/In-store/Mail · GT · ออนไลน์) คิด Margin จาก Transfer Price ใหม่ (วันมีผลล่าสุด) ของสินค้าแถวนั้น — แก้ต้นฉบับที่ MT ใช้ราคาปัจจุบัน/พิมพ์ 0 ทับสูตร · THB/unit = Transfer Price ÷ units/ctn ทุกตาราง (แก้ =AK/AP) · ออนไลน์: ค่าขนส่ง WPP-WH = Cost Freight ของสินค้า ÷ Pack Per Carton (แก้ 32 ตายตัว) · Margin = Net receive − Transfer Price ใหม่ ÷ Pack Per Carton (แก้ =BM-AJ) · ตัวหาร 0 → แสดง 0 ไม่ error · Margin ติดลบ = เตือน (สีแดง) ไม่บล็อก · ราคา/ต้นทุน/จำนวนติดลบ = บล็อก · % ต้อง 0–99.99 (≥100 บล็อก) · units/ctn และ Pack Per Carton > 0 (บล็อก) · สินค้าซ้ำในตารางเดียวกัน = บล็อก · ช่องทาง+หน่วยขายซ้ำในสินค้าเดียวกัน = บล็อก · สินค้าตาราง B ต้องมีช่องทางอย่างน้อย 1 แถว (บล็อก) · In-store GP/Trade term/DC/ขนส่ง/Licensing เว้นว่าง = ใช้ค่าของ Normal (แก้ได้) ตามสูตรต้นฉบับ =AS =AW =AY =BA =BC · ช่องทาง MT/GT ที่ยังไม่มีราคา (RSP/ราคา Step = 0 หรือว่าง) ไม่คิด Net receive/Margin (แสดง -) · Mail คิดต่อจาก In-store · สินค้าระบุแบบม้วน (Length) หรือแบบแผ่น (L + Sheets) อย่างน้อยหนึ่งแบบ (บล็อก) · Net Weight เลือกสูตรตามแบบ · วันมีผล Transfer Price ใหม่ต้องไม่ก่อนวันมีผลปัจจุบัน (บล็อก) · Margin % เมื่อ Net receive ≤ 0 แสดง 0",
+   "value": {
+    "constants_from_config": true,
+    "auto_compute": true,
+    "over_limit": "warn",
+    "rules": [
+     "VAT 1.07 อ่านจาก TaxConfig.vat_rate · GP เป้าหมาย 10% · สูญเสียพัสดุ 3% · รายการช่องทางออนไลน์ · ขั้นราคา GT อ่านจาก FeasibilityConfig",
+     "ทุกช่องทาง (MT Normal/In-store/Mail · GT · ออนไลน์) คิด Margin จาก Transfer Price ใหม่ (วันมีผลล่าสุด) ของสินค้าแถวนั้น — แก้ต้นฉบับที่ MT ใช้ราคาปัจจุบัน/พิมพ์ 0 ทับสูตร",
+     "THB/unit = Transfer Price ÷ units/ctn ทุกตาราง (แก้ =AK/AP)",
+     "ออนไลน์: ค่าขนส่ง WPP-WH = Cost Freight ของสินค้า ÷ Pack Per Carton (แก้ 32 ตายตัว) · Margin = Net receive − Transfer Price ใหม่ ÷ Pack Per Carton (แก้ =BM-AJ)",
+     "ตัวหาร 0 → แสดง 0 ไม่ error · Margin ติดลบ = เตือน (สีแดง) ไม่บล็อก",
+     "ราคา/ต้นทุน/จำนวนติดลบ = บล็อก · % ต้อง 0–99.99 (≥100 บล็อก) · units/ctn และ Pack Per Carton > 0 (บล็อก)",
+     "สินค้าซ้ำในตารางเดียวกัน = บล็อก · ช่องทาง+หน่วยขายซ้ำในสินค้าเดียวกัน = บล็อก · สินค้าตาราง B ต้องมีช่องทางอย่างน้อย 1 แถว (บล็อก)",
+     "In-store GP/Trade term/DC/ขนส่ง/Licensing เว้นว่าง = ใช้ค่าของ Normal (แก้ได้) ตามสูตรต้นฉบับ =AS =AW =AY =BA =BC",
+     "ช่องทาง MT/GT ที่ยังไม่มีราคา (RSP/ราคา Step = 0 หรือว่าง) ไม่คิด Net receive/Margin (แสดง -) · Mail คิดต่อจาก In-store",
+     "สินค้าระบุแบบม้วน (Length) หรือแบบแผ่น (L + Sheets) อย่างน้อยหนึ่งแบบ (บล็อก) · Net Weight เลือกสูตรตามแบบ",
+     "วันมีผล Transfer Price ใหม่ต้องไม่ก่อนวันมีผลปัจจุบัน (บล็อก) · Margin % เมื่อ Net receive ≤ 0 แสดง 0"
+    ]
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-05",
+   "cat": "G4",
+   "text": "รายการสินค้า (สเปก · ต้นทุน · Transfer Price · ราคาช่องทาง MT/GT): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 3 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 3
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-06",
+   "cat": "G4",
+   "text": "ช่องทางขายออนไลน์ของสินค้า (ตาราง B): ไม่จำกัดจำนวนแถว · PDF อย่างน้อย 10 แถวตามกระดาษ",
+   "value": {
+    "max_rows": null,
+    "min_rows": 10
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-07",
+   "cat": "G5",
+   "text": "ช่องตรงกระดาษ 1:1 · ไม่เพิ่มช่อง (เช่น หมายเหตุ)",
+   "value": {
+    "one_to_one": true,
+    "add_fields": [],
+    "merge_split": []
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "thai-doc",
+    "brd",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-08",
+   "cat": "G6",
+   "text": "ลายเซ็นแถวล่าง 1 ช่องต่อขั้น DOA · ไม่ใช้ภาพลายมือชื่อ (ข้อความส่งในระบบ/พิจารณาในระบบ)",
+   "value": {
+    "layout": "row-bottom",
+    "per_doa_step": true,
+    "handwriting_image": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "thai-doc",
+    "html",
+    "doccfg-declaration",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-09",
+   "cat": "G7",
+   "text": "ไม่อนุมัติ = กลับเป็นร่าง แก้แล้วส่งใหม่ · ยกเลิกได้โดย owner, admin_role สถานะ draft, pending · ต้องมีเหตุผล",
+   "value": {
+    "on_reject": "back_to_draft",
+    "cancel_by": [
+     "owner",
+     "admin_role"
+    ],
+    "cancel_states": [
+     "draft",
+     "pending"
+    ],
+    "reason_required": true
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests",
+    "doa-declaration"
+   ]
+  },
+  {
+   "id": "DEC-10",
+   "cat": "G8",
+   "text": "มองเห็น: เจ้าของ · ผู้อนุมัติเห็นหลังส่ง · admin role เห็นทั้งหมด",
+   "value": {
+    "owner": true,
+    "approver": "after_submit",
+    "admin_role": "all",
+    "cost_fields": "owner_approver_admin_only",
+    "cost_on_print": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-11",
+   "cat": "G9",
+   "text": "ออกเลขเมื่อบันทึกครั้งแรก · รหัส FPT",
+   "value": {
+    "issue_on": "first_save",
+    "code": "FPT"
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "doccfg-declaration",
+    "html",
+    "frd"
+   ]
+  },
+  {
+   "id": "DEC-12",
+   "cat": "G10",
+   "text": "ของเสริม (กระดาษไม่มี): แนบไฟล์, ส่งออก CSV",
+   "value": {
+    "attachments": true,
+    "copy": false,
+    "export_csv": true,
+    "announce": false
+   },
+   "source": "AI-DEFAULT",
+   "consumers": [
+    "html",
+    "brd",
+    "frd",
+    "ntf-declaration"
+   ]
+  },
+  {
+   "id": "DEC-13",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ทุกช่องทางคิด Margin จาก Transfer Price ใหม่ (tp_new) · ไม่ให้พิมพ์ค่าทับสูตร (พบ: MT คิด Margin จาก Transfer Price ปัจจุบัน (AF มีผล 1 มี.ค.) แต่ GT คิดจาก Transfer Price ใหม่ (AK มีผล 1 ก.ค.) · แถว 7, 9 พิมพ์ 0 ทับสูตร Margin MT)",
+   "value": {
+    "where": "Margin ช่องทาง MT (BF/BT/BZ) vs GT (CL/CN/CP)",
+    "detail": "MT คิด Margin จาก Transfer Price ปัจจุบัน (AF มีผล 1 มี.ค.) แต่ GT คิดจาก Transfer Price ใหม่ (AK มีผล 1 ก.ค.) · แถว 7, 9 พิมพ์ 0 ทับสูตร Margin MT",
+    "rule": "ทุกช่องทางคิด Margin จาก Transfer Price ใหม่ (tp_new) · ไม่ให้พิมพ์ค่าทับสูตร"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-14",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: THB/unit = Transfer Price ÷ units/ctn ทุกตาราง (พบ: =AK/AP หาร Pack Per Carton แต่ AG และตาราง B หาร units/ctn — แถว 8 ต่างกัน (AP 12 · P 144 → 43.75 vs 3.65))",
+   "value": {
+    "where": "THB/unit ตาราง A (AL)",
+    "detail": "=AK/AP หาร Pack Per Carton แต่ AG และตาราง B หาร units/ctn — แถว 8 ต่างกัน (AP 12 · P 144 → 43.75 vs 3.65)",
+    "rule": "THB/unit = Transfer Price ÷ units/ctn ทุกตาราง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-15",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: Margin = Net receive − (Transfer Price ใหม่ ÷ Pack Per Carton ของแถว) (พบ: =BM-AJ แต่ AJ ว่าง → Margin = Net receive (100%) ทุกแถว)",
+   "value": {
+    "where": "ตาราง B Margin (BN)",
+    "detail": "=BM-AJ แต่ AJ ว่าง → Margin = Net receive (100%) ทุกแถว",
+    "rule": "Margin = Net receive − (Transfer Price ใหม่ ÷ Pack Per Carton ของแถว)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-16",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: แถวช่องทางใช้ Transfer Price ของสินค้าที่ผูก (product_no) (พบ: อ้าง $AF$7 (สินค้าแถวแรกตาราง A = 205) แทนสินค้าของตัวเอง (320))",
+   "value": {
+    "where": "ตาราง B Transfer Price ของแถวช่องทาง (AF17:AK25)",
+    "detail": "อ้าง $AF$7 (สินค้าแถวแรกตาราง A = 205) แทนสินค้าของตัวเอง (320)",
+    "rule": "แถวช่องทางใช้ Transfer Price ของสินค้าที่ผูก (product_no)"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-17",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: อ่าน Cost Freight ของสินค้า ÷ Pack Per Carton (พบ: =IFERROR(32/AP,0) — 32 พิมพ์ตายตัว)",
+   "value": {
+    "where": "ค่าขนส่ง WPP-WH ออนไลน์ (BH)",
+    "detail": "=IFERROR(32/AP,0) — 32 พิมพ์ตายตัว",
+    "rule": "อ่าน Cost Freight ของสินค้า ÷ Pack Per Carton"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-18",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ตัวหาร 0 → แสดง 0 และเตือน \"ยังไม่มีราคาขาย\" (พบ: Price (EX-VAT) = 0 → #DIV/0!)",
+   "value": {
+    "where": "ขนส่ง WPP-WH % (BG)",
+    "detail": "Price (EX-VAT) = 0 → #DIV/0!",
+    "rule": "ตัวหาร 0 → แสดง 0 และเตือน \"ยังไม่มีราคาขาย\""
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-19",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: สูตรเดียวกันทุกแถว Margin ÷ Net receive (พบ: สูตรอ้างช่องผิด (=CL8/CK8 · =CN8/CM8 · =CP8/CO8))",
+   "value": {
+    "where": "GT Margin % แถว 8 (CM8/CO8/CQ8)",
+    "detail": "สูตรอ้างช่องผิด (=CL8/CK8 · =CN8/CM8 · =CP8/CO8)",
+    "rule": "สูตรเดียวกันทุกแถว Margin ÷ Net receive"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-20",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คง 1:1 เป็นราคาแสดงอย่างเดียว · รอลูกค้ายืนยันว่าต้องคิด Margin คันรถกระบะไหม (พบ: มีราคาแต่ไม่มี Net receive/Margin ของคันรถกระบะ (Net คันรถใช้ คันรถใหญ่))",
+   "value": {
+    "where": "GT คันรถกระบะ (CF)",
+    "detail": "มีราคาแต่ไม่มี Net receive/Margin ของคันรถกระบะ (Net คันรถใช้ คันรถใหญ่)",
+    "rule": "คง 1:1 เป็นราคาแสดงอย่างเดียว · รอลูกค้ายืนยันว่าต้องคิด Margin คันรถกระบะไหม"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-21",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ใบเดียวใช้วันมีผลชุดเดียว (tp_current_effective · tp_new_effective) ทั้ง 2 ตาราง (พบ: คอลัมน์ AK ตาราง B หัว \"มีผล 1 มีนา 69\" แต่ตาราง A \"มีผล 1 กรกฎาคม 69\")",
+   "value": {
+    "where": "หัววันมีผล ตาราง B (AK15)",
+    "detail": "คอลัมน์ AK ตาราง B หัว \"มีผล 1 มีนา 69\" แต่ตาราง A \"มีผล 1 กรกฎาคม 69\"",
+    "rule": "ใบเดียวใช้วันมีผลชุดเดียว (tp_current_effective · tp_new_effective) ทั้ง 2 ตาราง"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-22",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คง 1:1 เป็นช่องไม่บังคับ ไม่เข้าสูตร (พบ: คำนวน ลิขสิทธิ์ (AU/AV) ว่างทุกแถว · Price (EX-VAT) % (BF) = 0 ทุกแถว · ไม่มีสูตรใช้)",
+   "value": {
+    "where": "คอลัมน์ไม่มีค่า",
+    "detail": "คำนวน ลิขสิทธิ์ (AU/AV) ว่างทุกแถว · Price (EX-VAT) % (BF) = 0 ทุกแถว · ไม่มีสูตรใช้",
+    "rule": "คง 1:1 เป็นช่องไม่บังคับ ไม่เข้าสูตร"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-23",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: คงความหมายตามต้นฉบับ (ราคาหลังหัก) · ป้ายในระบบเติม \"หลังหัก\" (พบ: ช่องหัว \"GP Baht\" เก็บราคาหลังหัก GP (123.75) ไม่ใช่ยอด GP (41.25))",
+   "value": {
+    "where": "GP Baht / MARKETING COST Baht ตาราง B",
+    "detail": "ช่องหัว \"GP Baht\" เก็บราคาหลังหัก GP (123.75) ไม่ใช่ยอด GP (41.25)",
+    "rule": "คงความหมายตามต้นฉบับ (ราคาหลังหัก) · ป้ายในระบบเติม \"หลังหัก\""
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-24",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: แก้คำสะกดผิดชัดเจน (G5): Yield · Net receive · Margin · Baht · Platform · คำนวณ (พบ: Yeild · Net recive · Magin · Bath · Platfrom · คำนวน)",
+   "value": {
+    "where": "คำสะกด",
+    "detail": "Yeild · Net recive · Magin · Bath · Platfrom · คำนวน",
+    "rule": "แก้คำสะกดผิดชัดเจน (G5): Yield · Net receive · Margin · Baht · Platform · คำนวณ"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-25",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: Margin ติดลบ = เตือน (แสดงสีแดง) ไม่บล็อก · ราคา/ต้นทุน/% ติดลบ = บล็อก · % ≥ 100 = บล็อก (พบ: Makro pro / Platform PC. ราคา 0 → Net receive ติดลบ (12.91) · GT Step 2 Margin ติดลบ (5.00))",
+   "value": {
+    "where": "ค่าติดลบ/ศูนย์",
+    "detail": "Makro pro / Platform PC. ราคา 0 → Net receive ติดลบ (12.91) · GT Step 2 Margin ติดลบ (5.00)",
+    "rule": "Margin ติดลบ = เตือน (แสดงสีแดง) ไม่บล็อก · ราคา/ต้นทุน/% ติดลบ = บล็อก · % ≥ 100 = บล็อก"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  },
+  {
+   "id": "DEC-26",
+   "cat": "VALID",
+   "text": "กฎตรวจจากตัวอย่างลูกค้า: ไม่พิมพ์ลงแบบพิมพ์ · ในระบบเห็นเฉพาะเจ้าของ ผู้พิจารณา และ admin role (พบ: คอลัมน์ต้นทุน (F,H,I,Q–AI) ซ่อนตอนพิมพ์ — ข้อมูลลับทางการค้า)",
+   "value": {
+    "where": "ข้อมูลต้นทุน",
+    "detail": "คอลัมน์ต้นทุน (F,H,I,Q–AI) ซ่อนตอนพิมพ์ — ข้อมูลลับทางการค้า",
+    "rule": "ไม่พิมพ์ลงแบบพิมพ์ · ในระบบเห็นเฉพาะเจ้าของ ผู้พิจารณา และ admin role"
+   },
+   "source": "FORM_SPEC",
+   "consumers": [
+    "html",
+    "frd",
+    "tests"
+   ]
+  }
+ ],
+ "raw": {
+  "config_changes": [],
+  "post_to": [],
+  "doa": {
+   "required": true,
+   "mode": "dynamic",
+   "default_steps": [
+    "role-line-manager",
+    "role-mgr-sales"
+   ],
+   "amount": "none"
+  },
+  "calc": {
+   "constants_from_config": true,
+   "auto_compute": true,
+   "over_limit": "warn",
+   "rules": [
+    "VAT 1.07 อ่านจาก TaxConfig.vat_rate · GP เป้าหมาย 10% · สูญเสียพัสดุ 3% · รายการช่องทางออนไลน์ · ขั้นราคา GT อ่านจาก FeasibilityConfig",
+    "ทุกช่องทาง (MT Normal/In-store/Mail · GT · ออนไลน์) คิด Margin จาก Transfer Price ใหม่ (วันมีผลล่าสุด) ของสินค้าแถวนั้น — แก้ต้นฉบับที่ MT ใช้ราคาปัจจุบัน/พิมพ์ 0 ทับสูตร",
+    "THB/unit = Transfer Price ÷ units/ctn ทุกตาราง (แก้ =AK/AP)",
+    "ออนไลน์: ค่าขนส่ง WPP-WH = Cost Freight ของสินค้า ÷ Pack Per Carton (แก้ 32 ตายตัว) · Margin = Net receive − Transfer Price ใหม่ ÷ Pack Per Carton (แก้ =BM-AJ)",
+    "ตัวหาร 0 → แสดง 0 ไม่ error · Margin ติดลบ = เตือน (สีแดง) ไม่บล็อก",
+    "ราคา/ต้นทุน/จำนวนติดลบ = บล็อก · % ต้อง 0–99.99 (≥100 บล็อก) · units/ctn และ Pack Per Carton > 0 (บล็อก)",
+    "สินค้าซ้ำในตารางเดียวกัน = บล็อก · ช่องทาง+หน่วยขายซ้ำในสินค้าเดียวกัน = บล็อก · สินค้าตาราง B ต้องมีช่องทางอย่างน้อย 1 แถว (บล็อก)",
+    "In-store GP/Trade term/DC/ขนส่ง/Licensing เว้นว่าง = ใช้ค่าของ Normal (แก้ได้) ตามสูตรต้นฉบับ =AS =AW =AY =BA =BC",
+    "ช่องทาง MT/GT ที่ยังไม่มีราคา (RSP/ราคา Step = 0 หรือว่าง) ไม่คิด Net receive/Margin (แสดง -) · Mail คิดต่อจาก In-store",
+    "สินค้าระบุแบบม้วน (Length) หรือแบบแผ่น (L + Sheets) อย่างน้อยหนึ่งแบบ (บล็อก) · Net Weight เลือกสูตรตามแบบ",
+    "วันมีผล Transfer Price ใหม่ต้องไม่ก่อนวันมีผลปัจจุบัน (บล็อก) · Margin % เมื่อ Net receive ≤ 0 แสดง 0"
+   ]
+  },
+  "repeat": {
+   "max_rows": null
+  },
+  "fidelity": {
+   "one_to_one": true,
+   "add_fields": [],
+   "merge_split": []
+  },
+  "signature": {
+   "layout": "row-bottom",
+   "per_doa_step": true,
+   "handwriting_image": false
+  },
+  "reject_cancel": {
+   "on_reject": "back_to_draft",
+   "cancel_by": [
+    "owner",
+    "admin_role"
+   ],
+   "cancel_states": [
+    "draft",
+    "pending"
+   ],
+   "reason_required": true
+  },
+  "visibility": {
+   "owner": true,
+   "approver": "after_submit",
+   "admin_role": "all",
+   "cost_fields": "owner_approver_admin_only",
+   "cost_on_print": false
+  },
+  "numbering": {
+   "issue_on": "first_save",
+   "code": "FPT"
+  },
+  "extras": {
+   "attachments": true,
+   "copy": false,
+   "export_csv": true,
+   "announce": false
+  },
+  "extend": {},
+  "fit": {}
+ },
+ "unattended": true
+}

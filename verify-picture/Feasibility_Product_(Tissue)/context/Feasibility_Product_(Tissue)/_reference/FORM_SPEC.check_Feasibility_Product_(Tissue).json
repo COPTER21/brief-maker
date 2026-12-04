@@ -1,0 +1,878 @@
+{
+ "errors": [],
+ "warnings": [],
+ "signals": {
+  "fields_total": 126,
+  "by_source": {
+   "system": 4,
+   "auto": 1,
+   "computed": 55,
+   "user": 66
+  },
+  "repeat_groups": [
+   {
+    "id": "products",
+    "label": "รายการสินค้า (สเปก · ต้นทุน · Transfer Price · ราคาช่องทาง MT/GT)",
+    "min_rows": 3,
+    "fields": [
+     "F007",
+     "F008",
+     "F009",
+     "F010",
+     "F011",
+     "F012",
+     "F013",
+     "F014",
+     "F015",
+     "F016",
+     "F017",
+     "F018",
+     "F019",
+     "F020",
+     "F021",
+     "F022",
+     "F023",
+     "F024",
+     "F025",
+     "F026",
+     "F027",
+     "F028",
+     "F029",
+     "F030",
+     "F031",
+     "F032",
+     "F033",
+     "F034",
+     "F035",
+     "F036",
+     "F037",
+     "F038",
+     "F039",
+     "F040",
+     "F041",
+     "F042",
+     "F043",
+     "F044",
+     "F045",
+     "F046",
+     "F047",
+     "F048",
+     "F049",
+     "F050",
+     "F051",
+     "F052",
+     "F053",
+     "F054",
+     "F055",
+     "F056",
+     "F057",
+     "F058",
+     "F059",
+     "F060",
+     "F061",
+     "F062",
+     "F063",
+     "F064",
+     "F065",
+     "F066",
+     "F067",
+     "F068",
+     "F069",
+     "F070",
+     "F071",
+     "F072",
+     "F073",
+     "F074",
+     "F075",
+     "F076",
+     "F077",
+     "F078",
+     "F079",
+     "F080",
+     "F081",
+     "F082",
+     "F083",
+     "F084",
+     "F085",
+     "F086",
+     "F087",
+     "F088",
+     "F089",
+     "F090",
+     "F091",
+     "F092",
+     "F093",
+     "F094",
+     "F095",
+     "F096",
+     "F097",
+     "F098"
+    ]
+   },
+   {
+    "id": "channels",
+    "label": "ช่องทางขายออนไลน์ของสินค้า (ตาราง B)",
+    "min_rows": 10,
+    "fields": [
+     "F099",
+     "F100",
+     "F101",
+     "F102",
+     "F103",
+     "F104",
+     "F105",
+     "F106",
+     "F107",
+     "F108",
+     "F109",
+     "F110",
+     "F111",
+     "F112",
+     "F113",
+     "F114",
+     "F115",
+     "F116",
+     "F117",
+     "F118",
+     "F119",
+     "F120",
+     "F121",
+     "F122",
+     "F123",
+     "F124",
+     "F125",
+     "F126"
+    ]
+   }
+  ],
+  "choices": [
+   {
+    "id": "price_table",
+    "label": "ตารางราคาของสินค้า",
+    "options": [
+     "Modern Trade / General Trade (ตาราง A)",
+     "ช่องทางออนไลน์ (ตาราง B)"
+    ]
+   }
+  ],
+  "formulas": [
+   {
+    "target": "F002",
+    "expr": "price_year − 1",
+    "inputs": [
+     "F001"
+    ],
+    "note": ""
+   },
+   {
+    "target": "F023",
+    "expr": "GSM × PLY × (W ÷ 100) × [Length (ม้วน) หรือ (L ÷ 100) × Sheets (แผ่น)] × units/ctn ÷ 1000",
+    "inputs": [
+     "F016",
+     "F017",
+     "F018",
+     "F019",
+     "F020",
+     "F021",
+     "F022"
+    ],
+    "note": "ตาราง B =J*K*(L/100)*N*P/1000 · ตาราง A พิมพ์ค่าตรง (4.08 = 17×1×0.10×0.20×200×60÷1000)"
+   },
+   {
+    "target": "F025",
+    "expr": "ROUNDDOWN(1000 × (1 − %Loss) ÷ Net Weight, 0)",
+    "inputs": [
+     "F024",
+     "F023"
+    ],
+    "note": "=ROUNDDOWN((1000*(1-R%)/Q),0)"
+   },
+   {
+    "target": "F026",
+    "expr": "Parent roll Cost ÷ Yeild",
+    "inputs": [
+     "F015",
+     "F025"
+    ],
+    "note": "=I/S"
+   },
+   {
+    "target": "F034",
+    "expr": "SUM(Paper … Freight)",
+    "inputs": [
+     "F026",
+     "F027",
+     "F028",
+     "F029",
+     "F030",
+     "F031",
+     "F032",
+     "F033"
+    ],
+    "note": "=SUM(T:AA)"
+   },
+   {
+    "target": "F035",
+    "expr": "Total Cost ÷ (1 − GP เป้าหมาย 10%)",
+    "inputs": [
+     "F034"
+    ],
+    "note": "=AB/(1-10%) · 10% อ่านจาก config"
+   },
+   {
+    "target": "F038",
+    "expr": "Transfer Price ปัจจุบัน ÷ units/ctn",
+    "inputs": [
+     "F037",
+     "F022"
+    ],
+    "note": "=AF/P"
+   },
+   {
+    "target": "F039",
+    "expr": "Transfer Price ปัจจุบัน − Total Cost",
+    "inputs": [
+     "F037",
+     "F034"
+    ],
+    "note": "=AF-AB"
+   },
+   {
+    "target": "F040",
+    "expr": "Margin ÷ Transfer Price ปัจจุบัน",
+    "inputs": [
+     "F039",
+     "F037"
+    ],
+    "note": "=AH/AF"
+   },
+   {
+    "target": "F042",
+    "expr": "Transfer Price ใหม่ ÷ units/ctn",
+    "inputs": [
+     "F041",
+     "F022"
+    ],
+    "note": "ต้นฉบับ =AK/AP (หาร Pack Per Carton) → แก้เป็น ÷ units/ctn ให้ตรงหัว THB/unit และตาราง B · ดู anomalies"
+   },
+   {
+    "target": "F043",
+    "expr": "Transfer Price ใหม่ − Total Cost",
+    "inputs": [
+     "F041",
+     "F034"
+    ],
+    "note": "=AK-AB"
+   },
+   {
+    "target": "F044",
+    "expr": "Margin ÷ Transfer Price ใหม่",
+    "inputs": [
+     "F043",
+     "F041"
+    ],
+    "note": "=AM/AK"
+   },
+   {
+    "target": "F049",
+    "expr": "(RSP × (1 − GP) ÷ 1.07) × Pack Per Carton",
+    "inputs": [
+     "F047",
+     "F048",
+     "F045"
+    ],
+    "note": "=(((AR*(1-AS))/1.07)*AP) · 1.07 = 1 + VAT อ่านจาก config"
+   },
+   {
+    "target": "F053",
+    "expr": "Net Ex-vat/Ctn × Trade term %",
+    "inputs": [
+     "F049",
+     "F052"
+    ],
+    "note": "=AT*AW"
+   },
+   {
+    "target": "F055",
+    "expr": "Net Ex-vat/Ctn × DC %",
+    "inputs": [
+     "F049",
+     "F054"
+    ],
+    "note": "=AT*AY"
+   },
+   {
+    "target": "F057",
+    "expr": "Net Ex-vat/Ctn − Trade term − DC − ขนส่ง WPP-DC",
+    "inputs": [
+     "F049",
+     "F053",
+     "F055",
+     "F056"
+    ],
+    "note": "=(AT-AX-AZ-BA)"
+   },
+   {
+    "target": "F059",
+    "expr": "Net /Ctn × Licensing Fee %",
+    "inputs": [
+     "F057",
+     "F058"
+    ],
+    "note": "=BB*BC"
+   },
+   {
+    "target": "F060",
+    "expr": "Net /Ctn − Licensing Fee",
+    "inputs": [
+     "F057",
+     "F059"
+    ],
+    "note": "=BB-BD"
+   },
+   {
+    "target": "F061",
+    "expr": "Net receive − Transfer Price ใหม่",
+    "inputs": [
+     "F060",
+     "F041"
+    ],
+    "note": "ต้นฉบับ =BE-AF (ราคาปัจจุบัน) และบางแถวพิมพ์ 0 ทับสูตร → ใช้ Transfer Price ใหม่ (AK) ทุกช่องทาง · ดู anomalies"
+   },
+   {
+    "target": "F062",
+    "expr": "Margin ÷ Net receive (Net receive = 0 → 0)",
+    "inputs": [
+     "F061",
+     "F060"
+    ],
+    "note": "=IFERROR(BF/BE,0)"
+   },
+   {
+    "target": "F065",
+    "expr": "(RSP In-store × (1 − GP) ÷ 1.07) × Pack Per Carton",
+    "inputs": [
+     "F063",
+     "F064",
+     "F045"
+    ],
+    "note": "=(((BH*(1-BI))/1.07)*AP)"
+   },
+   {
+    "target": "F067",
+    "expr": "Net Ex-vat/Ctn × Trade term %",
+    "inputs": [
+     "F065",
+     "F066"
+    ],
+    "note": "=BJ*BK"
+   },
+   {
+    "target": "F069",
+    "expr": "Net Ex-vat/Ctn × DC %",
+    "inputs": [
+     "F065",
+     "F068"
+    ],
+    "note": "=BJ*BM"
+   },
+   {
+    "target": "F071",
+    "expr": "Net Ex-vat/Ctn − Trade term − DC − ขนส่ง",
+    "inputs": [
+     "F065",
+     "F067",
+     "F069",
+     "F070"
+    ],
+    "note": "=(BJ-BL-BN-BO)"
+   },
+   {
+    "target": "F073",
+    "expr": "Net /Ctn × Licensing Fee %",
+    "inputs": [
+     "F071",
+     "F072"
+    ],
+    "note": "=BQ*BP"
+   },
+   {
+    "target": "F074",
+    "expr": "Net /Ctn − Licensing Fee",
+    "inputs": [
+     "F071",
+     "F073"
+    ],
+    "note": "=BP-BR"
+   },
+   {
+    "target": "F075",
+    "expr": "Net receive − Transfer Price ใหม่",
+    "inputs": [
+     "F074",
+     "F041"
+    ],
+    "note": "ต้นฉบับ =BS-AF"
+   },
+   {
+    "target": "F076",
+    "expr": "Margin ÷ Net receive",
+    "inputs": [
+     "F075",
+     "F074"
+    ],
+    "note": "=IFERROR(BT/BS,0)"
+   },
+   {
+    "target": "F078",
+    "expr": "RSP In-store − RSP Mail",
+    "inputs": [
+     "F063",
+     "F077"
+    ],
+    "note": "=BH-BV"
+   },
+   {
+    "target": "F079",
+    "expr": "Compensate per pack × Pack Per Carton",
+    "inputs": [
+     "F078",
+     "F045"
+    ],
+    "note": "=BW*AP"
+   },
+   {
+    "target": "F080",
+    "expr": "Net receive In-store − Compensate per Carton",
+    "inputs": [
+     "F074",
+     "F079"
+    ],
+    "note": "=BS-BX"
+   },
+   {
+    "target": "F081",
+    "expr": "Net recive − Transfer Price ใหม่",
+    "inputs": [
+     "F080",
+     "F041"
+    ],
+    "note": "ต้นฉบับ =BY-AF"
+   },
+   {
+    "target": "F082",
+    "expr": "Margin ÷ Net recive",
+    "inputs": [
+     "F081",
+     "F080"
+    ],
+    "note": "=IFERROR(BZ/BY,0)"
+   },
+   {
+    "target": "F090",
+    "expr": "Step 1 − ค่าขนส่ง WPP-WH − WH-Cust.",
+    "inputs": [
+     "F084",
+     "F088",
+     "F089"
+    ],
+    "note": "=CC-CG-CH"
+   },
+   {
+    "target": "F091",
+    "expr": "Step 2 − ค่าขนส่ง WPP-WH − WH-Cust.",
+    "inputs": [
+     "F085",
+     "F088",
+     "F089"
+    ],
+    "note": "=CD-CG-CH"
+   },
+   {
+    "target": "F092",
+    "expr": "คันรถใหญ่ − ค่าขนส่ง WPP-WH",
+    "inputs": [
+     "F086",
+     "F088"
+    ],
+    "note": "=CE-CG"
+   },
+   {
+    "target": "F093",
+    "expr": "Net receive − Transfer Price ใหม่",
+    "inputs": [
+     "F090",
+     "F041"
+    ],
+    "note": "=CI-$AK"
+   },
+   {
+    "target": "F094",
+    "expr": "Margin ÷ Net receive (Net receive = 0 → 0)",
+    "inputs": [
+     "F093",
+     "F090"
+    ],
+    "note": "แถว 8 ต้นฉบับสูตรเพี้ยน (=CL8/CK8 · =CN8/CM8 · =CP8/CO8) → สูตรเดียวกันทุกแถว"
+   },
+   {
+    "target": "F095",
+    "expr": "Net receive − Transfer Price ใหม่",
+    "inputs": [
+     "F091",
+     "F041"
+    ],
+    "note": "=CJ-$AK"
+   },
+   {
+    "target": "F096",
+    "expr": "Margin ÷ Net receive (Net receive = 0 → 0)",
+    "inputs": [
+     "F095",
+     "F091"
+    ],
+    "note": "แถว 8 ต้นฉบับสูตรเพี้ยน (=CL8/CK8 · =CN8/CM8 · =CP8/CO8) → สูตรเดียวกันทุกแถว"
+   },
+   {
+    "target": "F097",
+    "expr": "Net receive − Transfer Price ใหม่",
+    "inputs": [
+     "F092",
+     "F041"
+    ],
+    "note": "=CK-$AK"
+   },
+   {
+    "target": "F098",
+    "expr": "Margin ÷ Net receive (Net receive = 0 → 0)",
+    "inputs": [
+     "F097",
+     "F092"
+    ],
+    "note": "แถว 8 ต้นฉบับสูตรเพี้ยน (=CL8/CK8 · =CN8/CM8 · =CP8/CO8) → สูตรเดียวกันทุกแถว"
+   },
+   {
+    "target": "F108",
+    "expr": "Online Per 1 Pc. × Pack Sale",
+    "inputs": [
+     "F107",
+     "F104"
+    ],
+    "note": "=AW*AT"
+   },
+   {
+    "target": "F109",
+    "expr": "= Online (Pack)",
+    "inputs": [
+     "F108"
+    ],
+    "note": "=AX"
+   },
+   {
+    "target": "F111",
+    "expr": "RSP − (RSP × GP %)",
+    "inputs": [
+     "F109",
+     "F110"
+    ],
+    "note": "=AY-(AY*AZ)"
+   },
+   {
+    "target": "F113",
+    "expr": "GP Baht − (GP Baht × MARKETING COST %)",
+    "inputs": [
+     "F111",
+     "F112"
+    ],
+    "note": "=BA-(BA*BB)"
+   },
+   {
+    "target": "F114",
+    "expr": "= MARKETING COST Baht",
+    "inputs": [
+     "F113"
+    ],
+    "note": "=BC"
+   },
+   {
+    "target": "F115",
+    "expr": "(Total Price ÷ 1.07 ÷ Pack Sale) × Pack size",
+    "inputs": [
+     "F114",
+     "F104",
+     "F103"
+    ],
+    "note": "=((BD/1.07)/AT)*AS"
+   },
+   {
+    "target": "F117",
+    "expr": "Cost Freight ของสินค้า ÷ Pack Per Carton",
+    "inputs": [
+     "F033",
+     "F100"
+    ],
+    "note": "ต้นฉบับ =IFERROR(32/AP,0) — 32 พิมพ์ตายตัว (= AA16) → อ่าน Cost Freight ของสินค้า"
+   },
+   {
+    "target": "F118",
+    "expr": "ขนส่ง WPP-WH Baht ÷ Price (EX-VAT)",
+    "inputs": [
+     "F117",
+     "F115"
+    ],
+    "note": "=BH/BE (Price = 0 → 0 แทน #DIV/0!)"
+   },
+   {
+    "target": "F120",
+    "expr": "ค่าบรรจุภัณฑ์พัสดุ × 3%",
+    "inputs": [
+     "F119"
+    ],
+    "note": "=BI*3% · 3% อ่านจาก config"
+   },
+   {
+    "target": "F123",
+    "expr": "Price (EX-VAT) − ขนส่ง WPP-WH − บรรจุภัณฑ์ − สูญเสีย − ค่าขนส่งเอกชน − ค่าแพลตฟอร์ม",
+    "inputs": [
+     "F115",
+     "F117",
+     "F119",
+     "F120",
+     "F121",
+     "F122"
+    ],
+    "note": "=BE-BH-BI-BJ-BK-BL"
+   },
+   {
+    "target": "F124",
+    "expr": "Transfer Price ใหม่ของสินค้า ÷ Pack Per Carton",
+    "inputs": [
+     "F041",
+     "F100"
+    ],
+    "note": "ต้นฉบับอ้าง $AF$7 (สินค้าตาราง A) และ Margin =BM-AJ (AJ ว่าง)"
+   },
+   {
+    "target": "F125",
+    "expr": "Net receive − Transfer Price ต่อหน่วยขาย",
+    "inputs": [
+     "F123",
+     "F124"
+    ],
+    "note": "ต้นฉบับ =BM-AJ (AJ ว่าง → Margin = 100% ทุกแถว) → แก้ตาม G3"
+   },
+   {
+    "target": "F126",
+    "expr": "Margin ÷ Net receive (Net receive = 0 → 0)",
+    "inputs": [
+     "F125",
+     "F123"
+    ],
+    "note": "=BN/BM"
+   }
+  ],
+  "constants": [
+   {
+    "text": "1.07 (÷1.07 ใน Net Ex-vat · Price EX-VAT)",
+    "meaning": "1 + อัตรา VAT 7%",
+    "should_be": "TaxConfig.vat_rate"
+   },
+   {
+    "text": "GP10% (Total Cost +GP10%)",
+    "meaning": "GP เป้าหมายที่ใช้หาราคาขั้นต่ำ",
+    "should_be": "FeasibilityConfig.target_gp_pct"
+   },
+   {
+    "text": "สูญเสีย 3%",
+    "meaning": "อัตราสูญเสียบรรจุภัณฑ์พัสดุออนไลน์",
+    "should_be": "FeasibilityConfig.parcel_loss_pct"
+   },
+   {
+    "text": "32 (=IFERROR(32/AP,0))",
+    "meaning": "ค่าขนส่ง WPP-WH ต่อลังพิมพ์ตายตัวในสูตร",
+    "should_be": "products[].cost_freight (Cost Freight ของสินค้า)"
+   },
+   {
+    "text": "Shopee · Lazada · Tiktok · Makro pro · Platfrom (+ CTN.)",
+    "meaning": "รายการช่องทางออนไลน์",
+    "should_be": "FeasibilityConfig.online_channels"
+   },
+   {
+    "text": "Step 1 1-4 Ctn. · Step 2 5 Ctn. Up · คันรถ",
+    "meaning": "ขั้นราคา GT ตามจำนวนลัง",
+    "should_be": "FeasibilityConfig.gt_price_steps"
+   }
+  ],
+  "signatures": [
+   {
+    "id": "S1",
+    "role_on_paper": "ผู้นำเสนอ",
+    "who": "requester",
+    "decision": [],
+    "date_line": true,
+    "position_line": true
+   },
+   {
+    "id": "S2",
+    "role_on_paper": "ผู้ตรวจสอบ",
+    "who": "approver",
+    "decision": [
+     "ตรวจสอบแล้ว",
+     "ไม่ผ่านการตรวจสอบ"
+    ],
+    "date_line": true,
+    "position_line": true
+   },
+   {
+    "id": "S3",
+    "role_on_paper": "ผู้อนุมัติ",
+    "who": "approver",
+    "decision": [
+     "อนุมัติ",
+     "ไม่อนุมัติ"
+    ],
+    "date_line": true,
+    "position_line": true
+   }
+  ],
+  "control": {
+   "doc_no_on_paper": "FM-PRO-02",
+   "revision": "Rev.00 : 01/07/2569",
+   "running_no_on_paper": false
+  },
+  "anomalies": [
+   {
+    "where": "Margin ช่องทาง MT (BF/BT/BZ) vs GT (CL/CN/CP)",
+    "detail": "MT คิด Margin จาก Transfer Price ปัจจุบัน (AF มีผล 1 มี.ค.) แต่ GT คิดจาก Transfer Price ใหม่ (AK มีผล 1 ก.ค.) · แถว 7, 9 พิมพ์ 0 ทับสูตร Margin MT",
+    "rule": "ทุกช่องทางคิด Margin จาก Transfer Price ใหม่ (tp_new) · ไม่ให้พิมพ์ค่าทับสูตร"
+   },
+   {
+    "where": "THB/unit ตาราง A (AL)",
+    "detail": "=AK/AP หาร Pack Per Carton แต่ AG และตาราง B หาร units/ctn — แถว 8 ต่างกัน (AP 12 · P 144 → 43.75 vs 3.65)",
+    "rule": "THB/unit = Transfer Price ÷ units/ctn ทุกตาราง"
+   },
+   {
+    "where": "ตาราง B Margin (BN)",
+    "detail": "=BM-AJ แต่ AJ ว่าง → Margin = Net receive (100%) ทุกแถว",
+    "rule": "Margin = Net receive − (Transfer Price ใหม่ ÷ Pack Per Carton ของแถว)"
+   },
+   {
+    "where": "ตาราง B Transfer Price ของแถวช่องทาง (AF17:AK25)",
+    "detail": "อ้าง $AF$7 (สินค้าแถวแรกตาราง A = 205) แทนสินค้าของตัวเอง (320)",
+    "rule": "แถวช่องทางใช้ Transfer Price ของสินค้าที่ผูก (product_no)"
+   },
+   {
+    "where": "ค่าขนส่ง WPP-WH ออนไลน์ (BH)",
+    "detail": "=IFERROR(32/AP,0) — 32 พิมพ์ตายตัว",
+    "rule": "อ่าน Cost Freight ของสินค้า ÷ Pack Per Carton"
+   },
+   {
+    "where": "ขนส่ง WPP-WH % (BG)",
+    "detail": "Price (EX-VAT) = 0 → #DIV/0!",
+    "rule": "ตัวหาร 0 → แสดง 0 และเตือน \"ยังไม่มีราคาขาย\""
+   },
+   {
+    "where": "GT Margin % แถว 8 (CM8/CO8/CQ8)",
+    "detail": "สูตรอ้างช่องผิด (=CL8/CK8 · =CN8/CM8 · =CP8/CO8)",
+    "rule": "สูตรเดียวกันทุกแถว Margin ÷ Net receive"
+   },
+   {
+    "where": "GT คันรถกระบะ (CF)",
+    "detail": "มีราคาแต่ไม่มี Net receive/Margin ของคันรถกระบะ (Net คันรถใช้ คันรถใหญ่)",
+    "rule": "คง 1:1 เป็นราคาแสดงอย่างเดียว · รอลูกค้ายืนยันว่าต้องคิด Margin คันรถกระบะไหม"
+   },
+   {
+    "where": "หัววันมีผล ตาราง B (AK15)",
+    "detail": "คอลัมน์ AK ตาราง B หัว \"มีผล 1 มีนา 69\" แต่ตาราง A \"มีผล 1 กรกฎาคม 69\"",
+    "rule": "ใบเดียวใช้วันมีผลชุดเดียว (tp_current_effective · tp_new_effective) ทั้ง 2 ตาราง"
+   },
+   {
+    "where": "คอลัมน์ไม่มีค่า",
+    "detail": "คำนวน ลิขสิทธิ์ (AU/AV) ว่างทุกแถว · Price (EX-VAT) % (BF) = 0 ทุกแถว · ไม่มีสูตรใช้",
+    "rule": "คง 1:1 เป็นช่องไม่บังคับ ไม่เข้าสูตร"
+   },
+   {
+    "where": "GP Baht / MARKETING COST Baht ตาราง B",
+    "detail": "ช่องหัว \"GP Baht\" เก็บราคาหลังหัก GP (123.75) ไม่ใช่ยอด GP (41.25)",
+    "rule": "คงความหมายตามต้นฉบับ (ราคาหลังหัก) · ป้ายในระบบเติม \"หลังหัก\""
+   },
+   {
+    "where": "คำสะกด",
+    "detail": "Yeild · Net recive · Magin · Bath · Platfrom · คำนวน",
+    "rule": "แก้คำสะกดผิดชัดเจน (G5): Yield · Net receive · Margin · Baht · Platform · คำนวณ"
+   },
+   {
+    "where": "ค่าติดลบ/ศูนย์",
+    "detail": "Makro pro / Platform PC. ราคา 0 → Net receive ติดลบ (12.91) · GT Step 2 Margin ติดลบ (5.00)",
+    "rule": "Margin ติดลบ = เตือน (แสดงสีแดง) ไม่บล็อก · ราคา/ต้นทุน/% ติดลบ = บล็อก · % ≥ 100 = บล็อก"
+   },
+   {
+    "where": "ข้อมูลต้นทุน",
+    "detail": "คอลัมน์ต้นทุน (F,H,I,Q–AI) ซ่อนตอนพิมพ์ — ข้อมูลลับทางการค้า",
+    "rule": "ไม่พิมพ์ลงแบบพิมพ์ · ในระบบเห็นเฉพาะเจ้าของ ผู้พิจารณา และ admin role"
+   }
+  ],
+  "pdpa_fields": [],
+  "needs": {
+   "doa": true,
+   "doccfg": true,
+   "thai_doc_replica": true,
+   "mdoc": true,
+   "ntf": true
+  },
+  "gate": [
+   {
+    "cat": "G1",
+    "why": "ทุกครั้ง — เอกสารนี้เปลี่ยนค่าในระบบ / ส่งต่อระบบอื่นเมื่ออนุมัติไหม"
+   },
+   {
+    "cat": "G2",
+    "why": "มีช่องลงชื่อผู้อนุมัติ 2 จุด (ผู้ตรวจสอบ, ผู้อนุมัติ) — สายอนุมัติ DOA: dynamic? ค่าเริ่มกี่ขั้น? วงเงิน?"
+   },
+   {
+    "cat": "G3",
+    "why": "สูตร 55 · ค่าคงที่บนกระดาษ 6 (1.07 (÷1.07 ใน Net Ex-vat · Price EX-VAT) → TaxConfig.vat_rate, GP10% (Total Cost +GP10%) → FeasibilityConfig.target_gp_pct, สูญเสีย 3% → FeasibilityConfig.parcel_loss_pct, 32 (=IFERROR(32/AP,0)) → products[].cost_freight (Cost Freight ของสินค้า), Shopee · Lazada · Tiktok · Makro pro · Platfrom (+ CTN.) → FeasibilityConfig.online_channels, Step 1 1-4 Ctn. · Step 2 5 Ctn. Up · คันรถ → FeasibilityConfig.gt_price_steps) — ค่ามาจากไหน · เกิน/ขัดแย้งแล้วเตือนหรือบล็อก"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"รายการสินค้า (สเปก · ต้นทุน · Transfer Price · ราคาช่องทาง MT/GT)\" บนกระดาษ 3 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G4",
+    "why": "รายการซ้ำ \"ช่องทางขายออนไลน์ของสินค้า (ตาราง B)\" บนกระดาษ 10 แถว — จำกัดจำนวนไหม"
+   },
+   {
+    "cat": "G5",
+    "why": "ช่องตามกระดาษ 126 ช่อง — ยืนยัน 1:1 (ห้ามเพิ่มช่อง เช่น หมายเหตุ) · รวม/แยกช่องไหม"
+   },
+   {
+    "cat": "G6",
+    "why": "ลายเซ็น 3 จุดบนกระดาษ — แถวล่างต่อขั้น DOA · ลายมือชื่อภาพหรือข้อความ \"ส่งในระบบ\""
+   },
+   {
+    "cat": "G7",
+    "why": "ไม่อนุมัติแล้ว: จบใบ (ทำซ้ำใหม่) หรือกลับเป็นร่าง · ใครยกเลิกได้ สถานะไหน"
+   },
+   {
+    "cat": "G8",
+    "why": "ใครเห็นอะไร: เจ้าของ · ผู้อนุมัติ (หลังส่ง) · HR/ผู้ดูแล"
+   },
+   {
+    "cat": "G9",
+    "why": "เลขที่ออกเมื่อไร (บันทึกครั้งแรก/ตอนส่ง) · Doc No. บนกระดาษ FM-PRO-02"
+   },
+   {
+    "cat": "G10",
+    "why": "ของจากโครงมาตรฐานที่กระดาษไม่มี: แนบไฟล์ · ทำซ้ำ · ส่งออก CSV · ประกาศเมื่ออนุมัติ"
+   }
+  ]
+ },
+ "coverage": {
+  "prebrief_fields": 126,
+  "form_fields": 126,
+  "missing_in_prebrief": [],
+  "complete": true,
+  "req_no": "REQ-TMP-005",
+  "name": "Feasibility Product (Tissue)"
+ }
+}
